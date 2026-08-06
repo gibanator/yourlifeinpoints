@@ -1,5 +1,6 @@
 package com.example.lifeinpoints.data.sync
 
+import android.util.Log
 import androidx.room.withTransaction
 import com.example.lifeinpoints.data.AppDatabase
 import com.example.lifeinpoints.data.category.CategoryDao
@@ -18,6 +19,7 @@ import com.example.lifeinpoints.data.target.TargetEntity
 import com.example.lifeinpoints.data.target.TargetSelectionDao
 import com.example.lifeinpoints.data.target.TargetSelectionEntity
 import com.google.gson.JsonElement
+import java.io.IOException
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
@@ -43,13 +45,20 @@ class BackwardsSyncer @Inject constructor(
             return
         }
 
+        // OutboxSyncer now handles its own internal exceptions
         outboxSyncer.syncOnce()
 
-        val token = auth.getAuthorizationHeader()
-        val snapshot = syncApi.getSnapshot(token)
+        try {
+            val token = auth.getAuthorizationHeader()
+            val snapshot = syncApi.getSnapshot(token)
 
-        database.withTransaction {
-            applySnapshot(snapshot)
+            database.withTransaction {
+                applySnapshot(snapshot)
+            }
+        } catch (e: IOException) {
+            Log.e("BackwardsSyncer", "Network error during snapshot sync", e)
+        } catch (e: Exception) {
+            Log.e("BackwardsSyncer", "Unexpected error during snapshot sync", e)
         }
     }
 
