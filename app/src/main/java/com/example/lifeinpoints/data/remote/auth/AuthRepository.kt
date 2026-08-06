@@ -38,20 +38,12 @@ class AuthRepository @Inject constructor(
             .setDisplayName(username)
             .build()
         result.user?.updateProfile(profileUpdates)?.awaitResult()
-        syncMe()
-        syncer.syncOnce()
+        syncCloudBestEffort("register")
     }
 
     suspend fun login(email: String, password: String) {
         firebaseAuth.signInWithEmailAndPassword(email, password).awaitResult()
-        try {
-            syncMe()
-            syncer.syncOnce()
-        } catch (e: Exception) {
-
-            Log.e("AuthRepository", "Failed to sync user", e)
-
-        }
+        syncCloudBestEffort("login")
     }
 
     suspend fun loginWithGoogle(idToken: String) {
@@ -75,8 +67,7 @@ class AuthRepository @Inject constructor(
             user.updateProfile(profileUpdates).awaitResult()
         }
 
-        syncMe()
-        syncer.syncOnce()
+        syncCloudBestEffort("google login")
     }
 
     fun logout() {
@@ -86,6 +77,14 @@ class AuthRepository @Inject constructor(
     suspend fun syncCloud() {
         syncMe()
         syncer.syncOnce()
+    }
+
+    private suspend fun syncCloudBestEffort(source: String) {
+        try {
+            syncCloud()
+        } catch (e: Exception) {
+            Log.e("AuthRepository", "Failed to sync after $source", e)
+        }
     }
 
     suspend fun syncMe() {

@@ -1,5 +1,6 @@
 package com.example.lifeinpoints.Settings
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lifeinpoints.core.ui.theme.ThemeType
@@ -71,18 +72,7 @@ class SettingsViewModel @Inject constructor(
 
     fun syncNow() {
         viewModelScope.launch {
-            _manualSyncState.update { it.copy(isSyncing = true, error = null) }
-            try {
-                authRepository.syncCloud()
-                _manualSyncState.update { it.copy(isSyncing = false, error = null) }
-            } catch (e: Exception) {
-                _manualSyncState.update {
-                    it.copy(
-                        isSyncing = false,
-                        error = e.message
-                    )
-                }
-            }
+            syncCloud(showError = true)
         }
     }
 
@@ -90,7 +80,25 @@ class SettingsViewModel @Inject constructor(
         if (!isLoggedIn.value || manualSyncState.value.isSyncing) {
             return
         }
-        syncNow()
+        viewModelScope.launch {
+            syncCloud(showError = false)
+        }
+    }
+
+    private suspend fun syncCloud(showError: Boolean) {
+        _manualSyncState.update { it.copy(isSyncing = true, error = null) }
+        try {
+            authRepository.syncCloud()
+            _manualSyncState.update { it.copy(isSyncing = false, error = null) }
+        } catch (e: Exception) {
+            Log.e("SettingsViewModel", "Cloud sync failed", e)
+            _manualSyncState.update {
+                it.copy(
+                    isSyncing = false,
+                    error = if (showError) e.message else null
+                )
+            }
+        }
     }
 }
 
