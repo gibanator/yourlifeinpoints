@@ -43,6 +43,7 @@ import com.example.lifeinpoints.core.ui.AppBottomBar
 import com.example.lifeinpoints.core.ui.theme.LifeInPointsTheme
 import com.example.lifeinpoints.notifications.NotificationHelper
 import com.example.lifeinpoints.notifications.NotificationViewModel
+import com.example.lifeinpoints.onboarding.CategoryTemplateSelectionScreen
 import com.example.lifeinpoints.onboarding.OnboardingScreen
 import com.example.lifeinpoints.onboarding.OnboardingViewModel
 import com.example.lifeinpoints.onboarding.ThemeSelectionScreen
@@ -134,6 +135,9 @@ fun AppEntryPoint() {
     val isLoading by onboardingViewModel.isLoading.collectAsState()
     val onboardingCompleted by onboardingViewModel.onboardingCompleted.collectAsState()
     val themeSelected by onboardingViewModel.themeSelected.collectAsState()
+    val categoryTemplateSelected by onboardingViewModel.categoryTemplateSelected.collectAsState()
+    val isApplyingTemplate by onboardingViewModel.isApplyingTemplate.collectAsState()
+    val onboardingTheme by onboardingViewModel.currentTheme.collectAsState()
 
     if (isLoading) {
         Column(
@@ -166,6 +170,16 @@ fun AppEntryPoint() {
                         onboardingViewModel.setThemeSelected(theme)
                     }
                 )
+            }
+            !categoryTemplateSelected -> {
+                LifeInPointsTheme(themeType = onboardingTheme) {
+                    CategoryTemplateSelectionScreen(
+                        onTemplateConfirmed = { categoryNames ->
+                            onboardingViewModel.applyCategoryTemplate(categoryNames)
+                        },
+                        isApplying = isApplyingTemplate
+                    )
+                }
             }
             else -> {
                 AppWithTopAndBottomBar()

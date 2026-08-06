@@ -21,6 +21,8 @@ object SettingsPrefs {
     private val ONBOARDING_COMPLETED_KEY = booleanPreferencesKey("onboarding_completed")
 
     private val THEME_SELECTED_KEY = booleanPreferencesKey("theme_selected")
+
+    private val CATEGORY_TEMPLATE_SELECTED_KEY = booleanPreferencesKey("category_template_selected")
     // Theme
     // com/example/lifeinpoints/data/settings/ThemePrefs.kt
     fun getTheme(context: Context): Flow<ThemeType> =
@@ -77,6 +79,18 @@ object SettingsPrefs {
     suspend fun setThemeSelected(context: Context, selected: Boolean) {
         context.dataStore.edit { prefs ->
             prefs[THEME_SELECTED_KEY] = selected
+        }
+    }
+
+    // Флаг, что стартовый шаблон категорий уже был выбран
+    fun getCategoryTemplateSelected(context: Context): Flow<Boolean> =
+        context.dataStore.data.map { prefs ->
+            prefs[CATEGORY_TEMPLATE_SELECTED_KEY] ?: false
+        }
+
+    suspend fun setCategoryTemplateSelected(context: Context, selected: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[CATEGORY_TEMPLATE_SELECTED_KEY] = selected
         }
     }
 }

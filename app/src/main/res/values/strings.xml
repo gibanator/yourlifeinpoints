@@ -59,6 +59,11 @@
     <string name="cat_work">Work</string>
     <string name="cat_health">Health</string>
     <string name="cat_personal_life">Personal life</string>
+    <string name="cat_planning">Planning</string>
+    <string name="cat_sport">Sport</string>
+    <string name="cat_nutrition">Nutrition</string>
+    <string name="cat_sleep">Sleep</string>
+    <string name="cat_rest">Rest</string>
 
     <!-- Registration -->
     <string name="registration_title">Registration</string>
@@ -130,6 +135,22 @@
     <string name="theme_preview_hotline_subtitle">Neon retro with glowing text</string>
     <string name="theme_preview_hotline_light_title">Hotline Miami Light</string>
     <string name="theme_preview_hotline_light_subtitle">Light neon retro</string>
+
+    <!-- Category template selection -->
+    <string name="category_template_title">Choose a starter set</string>
+    <string name="category_template_subtitle">Pick a ready-made set of categories or build your own.</string>
+    <string name="category_template_balanced_title">Balance</string>
+    <string name="category_template_balanced_subtitle">A bit of everything: the classic set of five</string>
+    <string name="category_template_productivity_title">Productivity</string>
+    <string name="category_template_productivity_subtitle">For those focused on work and growth</string>
+    <string name="category_template_wellbeing_title">Health and energy</string>
+    <string name="category_template_wellbeing_subtitle">Body, sleep and recovery first</string>
+    <string name="category_template_custom_title">Create your own set</string>
+    <string name="category_template_custom_subtitle">Add the categories you actually need</string>
+    <string name="category_template_add_own">Add category</string>
+    <string name="category_template_remove_own">Remove category</string>
+    <string name="category_template_custom_limit">That\'s enough to start with — you can add more later.</string>
+    <string name="category_template_hint">You can rename, hide or delete any category later in Settings.</string>
 
     <!-- Daily Checkup Card Titles -->
     <string name="card_title_productivity_points">Productivity Points</string>

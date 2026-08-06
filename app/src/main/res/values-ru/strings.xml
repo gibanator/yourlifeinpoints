@@ -59,6 +59,11 @@
     <string name="cat_work">Работа</string>
     <string name="cat_health">Здоровье</string>
     <string name="cat_personal_life">Личная жизнь</string>
+    <string name="cat_planning">Планирование</string>
+    <string name="cat_sport">Спорт</string>
+    <string name="cat_nutrition">Питание</string>
+    <string name="cat_sleep">Сон</string>
+    <string name="cat_rest">Отдых</string>
 
     <!-- Registration -->
     <string name="registration_title">Регистрация</string>
@@ -130,6 +135,22 @@
     <string name="theme_preview_hotline_subtitle">Неоновый ретро со светящимся текстом</string>
     <string name="theme_preview_hotline_light_title">Hotline Miami (светлая)</string>
     <string name="theme_preview_hotline_light_subtitle">Светлый неоновый ретро</string>
+
+    <!-- Выбор шаблона категорий -->
+    <string name="category_template_title">Выберите стартовый набор</string>
+    <string name="category_template_subtitle">Возьмите готовый набор категорий или соберите свой.</string>
+    <string name="category_template_balanced_title">Баланс</string>
+    <string name="category_template_balanced_subtitle">Всего понемногу: классический набор из пяти категорий</string>
+    <string name="category_template_productivity_title">Продуктивность</string>
+    <string name="category_template_productivity_subtitle">Для тех, кто делает ставку на работу и развитие</string>
+    <string name="category_template_wellbeing_title">Здоровье и энергия</string>
+    <string name="category_template_wellbeing_subtitle">В первую очередь тело, сон и восстановление</string>
+    <string name="category_template_custom_title">Создать свой шаблон</string>
+    <string name="category_template_custom_subtitle">Добавьте те категории, которые нужны именно вам</string>
+    <string name="category_template_add_own">Добавить категорию</string>
+    <string name="category_template_remove_own">Удалить категорию</string>
+    <string name="category_template_custom_limit">Для начала достаточно — остальные можно добавить позже.</string>
+    <string name="category_template_hint">Любую категорию потом можно переименовать, скрыть или удалить в настройках.</string>
 
     <!-- Daily Checkup Card Titles -->
     <string name="card_title_productivity_points">Баллы продуктивности</string>

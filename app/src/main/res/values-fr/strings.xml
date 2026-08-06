@@ -59,6 +59,11 @@
     <string name="cat_work">Travail</string>
     <string name="cat_health">Santé</string>
     <string name="cat_personal_life">Vie personnelle</string>
+    <string name="cat_planning">Planification</string>
+    <string name="cat_sport">Sport</string>
+    <string name="cat_nutrition">Alimentation</string>
+    <string name="cat_sleep">Sommeil</string>
+    <string name="cat_rest">Repos</string>
 
     <!-- Registration -->
     <string name="registration_title">Inscription</string>
@@ -130,6 +135,22 @@
     <string name="theme_preview_hotline_subtitle">Rétro néon avec texte lumineux</string>
     <string name="theme_preview_hotline_light_title">Hotline Miami Clair</string>
     <string name="theme_preview_hotline_light_subtitle">Rétro néon clair</string>
+
+    <!-- Choix du modèle de catégories -->
+    <string name="category_template_title">Choisissez un ensemble de départ</string>
+    <string name="category_template_subtitle">Prenez un ensemble de catégories tout prêt ou composez le vôtre.</string>
+    <string name="category_template_balanced_title">Équilibre</string>
+    <string name="category_template_balanced_subtitle">Un peu de tout : l\'ensemble classique de cinq catégories</string>
+    <string name="category_template_productivity_title">Productivité</string>
+    <string name="category_template_productivity_subtitle">Pour celles et ceux qui misent sur le travail et la progression</string>
+    <string name="category_template_wellbeing_title">Santé et énergie</string>
+    <string name="category_template_wellbeing_subtitle">Le corps, le sommeil et la récupération avant tout</string>
+    <string name="category_template_custom_title">Créer votre propre modèle</string>
+    <string name="category_template_custom_subtitle">Ajoutez les catégories dont vous avez vraiment besoin</string>
+    <string name="category_template_add_own">Ajouter une catégorie</string>
+    <string name="category_template_remove_own">Supprimer la catégorie</string>
+    <string name="category_template_custom_limit">C\'est suffisant pour commencer — vous pourrez en ajouter plus tard.</string>
+    <string name="category_template_hint">Vous pourrez renommer, masquer ou supprimer n\'importe quelle catégorie dans les paramètres.</string>
 
     <!-- Daily Checkup Card Titles -->
     <string name="card_title_productivity_points">Points de productivité</string>

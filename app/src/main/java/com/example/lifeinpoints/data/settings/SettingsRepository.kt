@@ -20,6 +20,8 @@ class SettingsRepository @Inject constructor(
 
     val themeSelected: Flow<Boolean> = SettingsPrefs.getThemeSelected(context)
 
+    val categoryTemplateSelected: Flow<Boolean> = SettingsPrefs.getCategoryTemplateSelected(context)
+
     suspend fun updateTheme(theme: ThemeType) {
         SettingsPrefs.setTheme(context, theme)
     }
@@ -34,5 +36,9 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setThemeSelected(selected: Boolean) {
         SettingsPrefs.setThemeSelected(context, selected)
+    }
+
+    suspend fun setCategoryTemplateSelected(selected: Boolean) {
+        SettingsPrefs.setCategoryTemplateSelected(context, selected)
     }
 }

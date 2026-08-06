@@ -61,6 +61,49 @@ class CategoryRepositoryNew @Inject constructor(
         syncScheduler.enqueueSync()
     }
 
+    /**
+     * Массово добавляет категории (например, стартовый шаблон из онбординга)
+     * одной транзакцией и с одним запуском синхронизации.
+     * Пустые имена и дубликаты внутри списка отбрасываются.
+     */
+    suspend fun addCategories(
+        names: List<String>,
+        createdAt: Long = System.currentTimeMillis()
+    ) {
+        val trimmedNames = names
+            .map { it.trim() }
+            .filter { it.isNotBlank() }
+            .distinctBy { it.lowercase() }
+
+        if (trimmedNames.isEmpty()) return
+
+        database.withTransaction {
+            trimmedNames.forEachIndexed { index, name ->
+                val categoryId = categoryDao.insert(
+                    CategoryEntity(
+                        name = name,
+                        sortOrder = index,
+                        createdAt = createdAt,
+                        updatedAt = System.currentTimeMillis(),
+                        isActive = true,
+                        isVisible = true,
+                        isSystem = false
+                    )
+                ).toInt()
+
+                outboxDao.insert(
+                    OutboxOperationEntity(
+                        type = OutboxOperationType.CREATE_CATEGORY,
+                        entityType = CATEGORY_ENTITY_TYPE,
+                        entityLocalId = categoryId
+                    )
+                )
+            }
+        }
+
+        syncScheduler.enqueueSync()
+    }
+
     suspend fun updateCategory(
         categoryId: Int,
         name: String,
