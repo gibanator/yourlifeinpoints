@@ -2,7 +2,7 @@ package com.example.lifeinpoints.data.remote.auth
 
 import android.util.Log
 import com.example.lifeinpoints.data.remote.api.AuthApi
-import com.example.lifeinpoints.data.sync.OutboxSyncer
+import com.example.lifeinpoints.data.sync.BackwardsSyncer
 import com.google.android.gms.tasks.Task
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
@@ -20,7 +20,7 @@ import kotlin.coroutines.resumeWithException
 class AuthRepository @Inject constructor(
     private val firebaseAuth: FirebaseAuth,
     private val authApi: AuthApi,
-    private val syncer: OutboxSyncer,
+    private val syncer: BackwardsSyncer,
     private val tokenProvider: AuthTokenProvider
 ) {
     val currentUser: Flow<FirebaseUser?> = callbackFlow {
@@ -81,6 +81,11 @@ class AuthRepository @Inject constructor(
 
     fun logout() {
         firebaseAuth.signOut()
+    }
+
+    suspend fun syncCloud() {
+        syncMe()
+        syncer.syncOnce()
     }
 
     suspend fun syncMe() {

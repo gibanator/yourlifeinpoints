@@ -66,6 +66,7 @@ fun SettingsScreen(
     val currentTheme by vm.currentTheme.collectAsState()
     val gameModeEnabled by vm.gameModeEnabled.collectAsState()
     val syncStatus by vm.syncStatus.collectAsState()
+    val manualSyncState by vm.manualSyncState.collectAsState()
 
     Scaffold(
         topBar = {
@@ -153,6 +154,8 @@ fun SettingsScreen(
 
             SyncStatusCard(
                 status = syncStatus,
+                isSyncing = manualSyncState.isSyncing,
+                error = manualSyncState.error
             )
 
             AuthCard(
@@ -559,6 +562,8 @@ fun LanguageSettingsCard() {
 @Composable
 fun SyncStatusCard(
     status: SyncStatus,
+    isSyncing: Boolean,
+    error: String?,
     modifier: Modifier = Modifier
 ) {
     val subtitle = when (status) {
@@ -566,6 +571,11 @@ fun SyncStatusCard(
         SyncStatus.NotLoggedIn -> "Log in to sync"
         is SyncStatus.Pending -> "${status.count} waiting"
         is SyncStatus.Error -> "Sync unavailable"
+    }
+    val displayedSubtitle = when {
+        isSyncing -> stringResource(R.string.cloud_sync_syncing)
+        error != null -> error
+        else -> subtitle
     }
 
     Card(
@@ -589,7 +599,7 @@ fun SyncStatusCard(
 
             Spacer(Modifier.width(8.dp))
 
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.cloud_sync_title),
                     style = MaterialTheme.typography.labelLarge,
@@ -597,7 +607,7 @@ fun SyncStatusCard(
                 )
 
                 Text(
-                    text = subtitle,
+                    text = displayedSubtitle,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

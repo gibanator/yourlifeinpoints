@@ -22,6 +22,9 @@ interface CategoryDao {
     @Query("SELECT * FROM categories WHERE localId = :localId")
     suspend fun getByLocalId(localId: Int): CategoryEntity?
 
+    @Query("SELECT * FROM categories")
+    suspend fun getAllLocal(): List<CategoryEntity>
+
     @Query("SELECT * FROM categories WHERE localId IN (:localIds)")
     suspend fun getByLocalIds(localIds: List<Int>): List<CategoryEntity>
 

@@ -17,8 +17,17 @@ interface TargetSelectionDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(entity: TargetSelectionEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(entities: List<TargetSelectionEntity>)
+
     @Query("DELETE FROM target_selections WHERE targetId = :targetId AND date = :date")
     suspend fun delete(targetId: Int, date: String)
+
+    @Query("DELETE FROM target_selections")
+    suspend fun deleteAll()
+
+    @Query("DELETE FROM target_selections WHERE targetId IN (:targetIds)")
+    suspend fun deleteByTargetIds(targetIds: List<Int>)
 
     @Query("SELECT date FROM target_selections WHERE targetId = :targetId ORDER BY date DESC")
     fun observeCompletedDaysForTarget(targetId: Int): Flow<List<String>>

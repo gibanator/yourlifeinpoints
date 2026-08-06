@@ -180,6 +180,7 @@ fun AppWithTopAndBottomBar() {
     val settingsVm: SettingsViewModel = hiltViewModel()
     val notificationVm: NotificationViewModel = hiltViewModel()
     val currentTheme by settingsVm.currentTheme.collectAsState()
+    val isLoggedIn by settingsVm.isLoggedIn.collectAsState()
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -188,6 +189,12 @@ fun AppWithTopAndBottomBar() {
     LaunchedEffect(Unit) {
         delay(1000)
         notificationVm.checkNotificationStatus()
+    }
+
+    LaunchedEffect(isLoggedIn) {
+        if (isLoggedIn) {
+            settingsVm.syncOnAppOpen()
+        }
     }
 
     LifeInPointsTheme(themeType = currentTheme) {

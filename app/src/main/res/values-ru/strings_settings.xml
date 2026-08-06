@@ -107,5 +107,6 @@
 
     <!-- Cloud Sync -->
     <string name="cloud_sync_title">Облачная синхронизация</string>
+    <string name="cloud_sync_syncing">Синхронизация…</string>
 
 </resources>

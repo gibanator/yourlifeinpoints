@@ -5,6 +5,7 @@ import com.example.lifeinpoints.data.remote.api.AuthApi
 import com.example.lifeinpoints.data.remote.api.CategoryApi
 import com.example.lifeinpoints.data.remote.api.DayCompletionApi
 import com.example.lifeinpoints.data.remote.api.ProgressApi
+import com.example.lifeinpoints.data.remote.api.SyncApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -69,5 +70,11 @@ object NetworkModule {
     @Singleton
     fun provideAiApi(retrofit: Retrofit): AiApi {
         return retrofit.create(AiApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideSyncApi(retrofit: Retrofit): SyncApi {
+        return retrofit.create(SyncApi::class.java)
     }
 }

@@ -9,9 +9,12 @@ import com.example.lifeinpoints.data.remote.auth.AuthRepository
 import com.example.lifeinpoints.data.settings.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -21,6 +24,9 @@ class SettingsViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     syncStatusRepository: SyncStatusRepository
 ) : ViewModel() {
+
+    private val _manualSyncState = MutableStateFlow(ManualSyncState())
+    val manualSyncState: StateFlow<ManualSyncState> = _manualSyncState.asStateFlow()
 
     val syncStatus = syncStatusRepository.observeSyncStatus()
         .stateIn(
@@ -62,4 +68,33 @@ class SettingsViewModel @Inject constructor(
     fun logout() {
         authRepository.logout()
     }
+
+    fun syncNow() {
+        viewModelScope.launch {
+            _manualSyncState.update { it.copy(isSyncing = true, error = null) }
+            try {
+                authRepository.syncCloud()
+                _manualSyncState.update { it.copy(isSyncing = false, error = null) }
+            } catch (e: Exception) {
+                _manualSyncState.update {
+                    it.copy(
+                        isSyncing = false,
+                        error = e.message
+                    )
+                }
+            }
+        }
+    }
+
+    fun syncOnAppOpen() {
+        if (!isLoggedIn.value || manualSyncState.value.isSyncing) {
+            return
+        }
+        syncNow()
+    }
 }
+
+data class ManualSyncState(
+    val isSyncing: Boolean = false,
+    val error: String? = null
+)
