@@ -59,6 +59,11 @@
     <string name="cat_work">Arbeit</string>
     <string name="cat_health">Gesundheit</string>
     <string name="cat_personal_life">Privatleben</string>
+    <string name="cat_planning">Planung</string>
+    <string name="cat_sport">Sport</string>
+    <string name="cat_nutrition">Ernährung</string>
+    <string name="cat_sleep">Schlaf</string>
+    <string name="cat_rest">Erholung</string>
 
     <!-- Registration -->
     <string name="registration_title">Registrierung</string>
@@ -130,6 +135,22 @@
     <string name="theme_preview_hotline_subtitle">Neon-Retro mit leuchtendem Text</string>
     <string name="theme_preview_hotline_light_title">Hotline Miami Hell</string>
     <string name="theme_preview_hotline_light_subtitle">Helles Neon-Retro</string>
+
+    <!-- Auswahl der Kategorienvorlage -->
+    <string name="category_template_title">Starter-Set wählen</string>
+    <string name="category_template_subtitle">Nimm ein fertiges Set von Kategorien oder stelle dein eigenes zusammen.</string>
+    <string name="category_template_balanced_title">Balance</string>
+    <string name="category_template_balanced_subtitle">Von allem etwas: das klassische Set aus fünf Kategorien</string>
+    <string name="category_template_productivity_title">Produktivität</string>
+    <string name="category_template_productivity_subtitle">Für alle, die auf Arbeit und Entwicklung setzen</string>
+    <string name="category_template_wellbeing_title">Gesundheit und Energie</string>
+    <string name="category_template_wellbeing_subtitle">Körper, Schlaf und Erholung zuerst</string>
+    <string name="category_template_custom_title">Eigene Vorlage erstellen</string>
+    <string name="category_template_custom_subtitle">Füge genau die Kategorien hinzu, die du brauchst</string>
+    <string name="category_template_add_own">Kategorie hinzufügen</string>
+    <string name="category_template_remove_own">Kategorie entfernen</string>
+    <string name="category_template_custom_limit">Für den Anfang reicht das — weitere kannst du später hinzufügen.</string>
+    <string name="category_template_hint">Jede Kategorie kannst du später in den Einstellungen umbenennen, ausblenden oder löschen.</string>
 
     <!-- Daily Checkup Card Titles -->
     <string name="card_title_productivity_points">Produktivitätspunkte</string>

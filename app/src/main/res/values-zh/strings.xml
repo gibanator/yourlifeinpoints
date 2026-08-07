@@ -59,6 +59,11 @@
     <string name="cat_work">工作</string>
     <string name="cat_health">健康</string>
     <string name="cat_personal_life">个人生活</string>
+    <string name="cat_planning">规划</string>
+    <string name="cat_sport">运动</string>
+    <string name="cat_nutrition">饮食</string>
+    <string name="cat_sleep">睡眠</string>
+    <string name="cat_rest">休息</string>
 
     <!-- Registration -->
     <string name="registration_title">注册</string>
@@ -130,6 +135,22 @@
     <string name="theme_preview_hotline_subtitle">霓虹复古风格，文字带发光效果</string>
     <string name="theme_preview_hotline_light_title">Hotline Miami 浅色</string>
     <string name="theme_preview_hotline_light_subtitle">浅色霓虹复古风格</string>
+
+    <!-- 选择分类模板 -->
+    <string name="category_template_title">选择初始分类</string>
+    <string name="category_template_subtitle">使用现成的分类组合，或自己创建。</string>
+    <string name="category_template_balanced_title">均衡</string>
+    <string name="category_template_balanced_subtitle">面面俱到：经典的五个分类</string>
+    <string name="category_template_productivity_title">高效</string>
+    <string name="category_template_productivity_subtitle">适合专注于工作与成长的你</string>
+    <string name="category_template_wellbeing_title">健康与活力</string>
+    <string name="category_template_wellbeing_subtitle">身体、睡眠和恢复优先</string>
+    <string name="category_template_custom_title">创建自己的模板</string>
+    <string name="category_template_custom_subtitle">添加你真正需要的分类</string>
+    <string name="category_template_add_own">添加分类</string>
+    <string name="category_template_remove_own">删除分类</string>
+    <string name="category_template_custom_limit">开始时这些就够了，之后还可以再添加。</string>
+    <string name="category_template_hint">之后可以在设置中重命名、隐藏或删除任何分类。</string>
 
     <!-- Daily Checkup Card Titles -->
     <string name="card_title_productivity_points">效率点数</string>
