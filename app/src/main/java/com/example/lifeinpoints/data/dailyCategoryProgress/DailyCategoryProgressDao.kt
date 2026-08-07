@@ -33,6 +33,12 @@ interface DailyCategoryProgressDao {
     """)
     suspend fun deleteByDate(date: String)
 
+    @Query("DELETE FROM daily_category_progress")
+    suspend fun deleteAll()
+
+    @Query("DELETE FROM daily_category_progress WHERE categoryLocalId IN (:categoryIds)")
+    suspend fun deleteByCategoryIds(categoryIds: List<Int>)
+
     @Transaction
     suspend fun rewriteDay(
         date: String,

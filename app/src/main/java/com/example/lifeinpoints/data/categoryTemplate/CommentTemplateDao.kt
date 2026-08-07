@@ -19,6 +19,9 @@ interface CommentTemplateDao {
     )
     fun observeAll(): Flow<List<CommentTemplateEntity>>
 
+    @Query("SELECT * FROM comment_templates")
+    suspend fun getAllLocal(): List<CommentTemplateEntity>
+
     @Query(
         """
         SELECT * FROM comment_templates
@@ -69,6 +72,12 @@ interface CommentTemplateDao {
     """
     )
     suspend fun deleteByCategory(categoryId: Int)
+
+    @Query("DELETE FROM comment_templates WHERE serverId IS NOT NULL AND serverId NOT IN (:serverIds)")
+    suspend fun deleteServerBackedNotIn(serverIds: List<Long>)
+
+    @Query("DELETE FROM comment_templates WHERE serverId IS NOT NULL")
+    suspend fun deleteAllServerBacked()
 
     // --- Optional: for "reorder" support later ---
 

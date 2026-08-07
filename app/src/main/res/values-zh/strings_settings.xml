@@ -107,4 +107,5 @@
 
     <!-- Cloud Sync -->
     <string name="cloud_sync_title">云同步</string>
+    <string name="cloud_sync_syncing">正在同步…</string>
 </resources>

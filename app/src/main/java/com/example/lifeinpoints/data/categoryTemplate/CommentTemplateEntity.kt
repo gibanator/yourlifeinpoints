@@ -26,6 +26,8 @@ data class CommentTemplateEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
 
+    val serverId: Long? = null,
+
     val categoryLocalId: Int,
 
     val position: Int,

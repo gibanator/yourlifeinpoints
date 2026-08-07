@@ -13,6 +13,9 @@ interface DayCompletionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(dayCompletion: DayCompletionEntity)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(dayCompletions: List<DayCompletionEntity>)
+
     @Query("SELECT * FROM day_completion WHERE date = :date")
     suspend fun getByDate(date: String): DayCompletionEntity?
 
@@ -24,6 +27,9 @@ interface DayCompletionDao {
 
     @Query("DELETE FROM day_completion WHERE date = :date")
     suspend fun deleteByDate(date: String)
+
+    @Query("DELETE FROM day_completion")
+    suspend fun deleteAll()
 
     @Query("SELECT * FROM day_completion ORDER BY date DESC")
     fun observeAllCompletedDays(): Flow<List<DayCompletionEntity>>

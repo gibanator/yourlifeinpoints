@@ -2,7 +2,7 @@ package com.example.lifeinpoints.data.remote.auth
 
 import android.util.Log
 import com.example.lifeinpoints.data.remote.api.AuthApi
-import com.example.lifeinpoints.data.sync.OutboxSyncer
+import com.example.lifeinpoints.data.sync.BackwardsSyncer
 import com.google.android.gms.tasks.Task
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
@@ -20,7 +20,7 @@ import kotlin.coroutines.resumeWithException
 class AuthRepository @Inject constructor(
     private val firebaseAuth: FirebaseAuth,
     private val authApi: AuthApi,
-    private val syncer: OutboxSyncer,
+    private val syncer: BackwardsSyncer,
     private val tokenProvider: AuthTokenProvider
 ) {
     val currentUser: Flow<FirebaseUser?> = callbackFlow {
@@ -38,20 +38,12 @@ class AuthRepository @Inject constructor(
             .setDisplayName(username)
             .build()
         result.user?.updateProfile(profileUpdates)?.awaitResult()
-        syncMe()
-        syncer.syncOnce()
+        syncCloudBestEffort("register")
     }
 
     suspend fun login(email: String, password: String) {
         firebaseAuth.signInWithEmailAndPassword(email, password).awaitResult()
-        try {
-            syncMe()
-            syncer.syncOnce()
-        } catch (e: Exception) {
-
-            Log.e("AuthRepository", "Failed to sync user", e)
-
-        }
+        syncCloudBestEffort("login")
     }
 
     suspend fun loginWithGoogle(idToken: String) {
@@ -75,12 +67,24 @@ class AuthRepository @Inject constructor(
             user.updateProfile(profileUpdates).awaitResult()
         }
 
-        syncMe()
-        syncer.syncOnce()
+        syncCloudBestEffort("google login")
     }
 
     fun logout() {
         firebaseAuth.signOut()
+    }
+
+    suspend fun syncCloud() {
+        syncMe()
+        syncer.syncOnce()
+    }
+
+    private suspend fun syncCloudBestEffort(source: String) {
+        try {
+            syncCloud()
+        } catch (e: Exception) {
+            Log.e("AuthRepository", "Failed to sync after $source", e)
+        }
     }
 
     suspend fun syncMe() {

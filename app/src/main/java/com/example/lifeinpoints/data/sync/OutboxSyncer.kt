@@ -18,6 +18,7 @@ class OutboxSyncer @Inject constructor(
         if (!auth.isLoggedIn()) {
             return
         }
+
         while (true) {
             val operation = outboxDao.getOldest() ?: break
 
@@ -31,6 +32,4 @@ class OutboxSyncer @Inject constructor(
             outboxDao.deleteById(operation.id)
         }
     }
-
-
 }

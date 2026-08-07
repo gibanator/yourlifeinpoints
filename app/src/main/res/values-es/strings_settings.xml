@@ -107,4 +107,5 @@
 
     <!-- Cloud Sync -->
     <string name="cloud_sync_title">Sincronización en la nube</string>
+    <string name="cloud_sync_syncing">Sincronizando…</string>
 </resources>
