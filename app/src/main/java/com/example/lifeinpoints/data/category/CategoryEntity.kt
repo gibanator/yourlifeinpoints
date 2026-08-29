@@ -2,6 +2,7 @@ package com.example.lifeinpoints.data.category
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import java.util.UUID
 
 @Entity(
     tableName = "categories"
@@ -19,19 +20,10 @@ import androidx.room.PrimaryKey
 //    ]
 )
 data class CategoryEntity(
-    @PrimaryKey(autoGenerate = true)
-    val localId: Int = 0,
+    @PrimaryKey
+    val id: String = UUID.randomUUID().toString(),
 
-    val serverId: Long? = null, // идентификатор на сервере
     val name: String,
-
-    //val nameKey: String? = null,
-
-    //val userId: Int, // связь с пользователем
-
-    //val color: String = "#6200EE", // цвет категории
-
-    //val icon: String = "", // иконка категории
 
     val sortOrder: Int = 0, // порядок сортировки
 

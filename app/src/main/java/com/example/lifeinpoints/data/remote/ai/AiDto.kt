@@ -3,7 +3,7 @@ package com.example.lifeinpoints.data.remote.ai
 /** Имя поля JSON совпадает с Java-record на бэкенде (com.gibanator...ai.dto). */
 
 data class AiNamedDto(
-    val id: Int,
+    val id: String,
     val name: String
 )
 
@@ -16,13 +16,13 @@ data class AiEvaluateRequest(
 )
 
 data class AiCategoryResult(
-    val categoryId: Int,
+    val categoryId: String,
     val completed: Boolean,
     val comment: String
 )
 
 data class AiTargetResult(
-    val targetId: Int,
+    val targetId: String,
     val completed: Boolean
 )
 

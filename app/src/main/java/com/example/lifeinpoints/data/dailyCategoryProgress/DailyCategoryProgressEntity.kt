@@ -8,21 +8,21 @@ import com.example.lifeinpoints.data.category.CategoryEntity
 
 @Entity(
     tableName = "daily_category_progress",
-    primaryKeys = ["date", "categoryLocalId"],
+    primaryKeys = ["date", "categoryId"],
     foreignKeys = [
         ForeignKey(
             entity = CategoryEntity::class,
-            parentColumns = ["localId"],
-            childColumns = ["categoryLocalId"],
+            parentColumns = ["id"],
+            childColumns = ["categoryId"],
             onDelete = ForeignKey.CASCADE
         )
     ],
     indices = [
-        Index(value = ["categoryLocalId"])
+        Index(value = ["categoryId"])
     ]
 )
 data class DailyCategoryProgressEntity(
-    val categoryLocalId: Int,
+    val categoryId: String,
 
     val date: String,
 

@@ -5,11 +5,11 @@ data class CategoriesUiState(
     val categories: List<CategoryUiItem> = emptyList(),
     val isLoading: Boolean = false,
     val error: String? = null,
-    val switchingCategoryIds: Set<Int> = emptySet()
+    val switchingCategoryIds: Set<String> = emptySet()
 )
 
 data class CategoryUiItem(
-    val id: Int,
+    val id: String,
     var name: String,
     var nameKey: String?,
     val isStatic: Boolean = false,

@@ -49,7 +49,7 @@ class CategoriesViewModel @Inject constructor(
         categoryRepository.addCategory(name, createdAt)
     }
 
-    suspend fun updateCategory(categoryId: Int, newName: String) {
+    suspend fun updateCategory(categoryId: String, newName: String) {
         val category = categoryRepository.getById(categoryId)
             ?: throw Exception(context.getString(R.string.error_category_not_found))
 
@@ -61,7 +61,7 @@ class CategoriesViewModel @Inject constructor(
         )
     }
 
-    suspend fun deleteCategory(categoryId: Int) {
+    suspend fun deleteCategory(categoryId: String) {
         try {
             categoryRepository.deleteCategory(categoryId)
         } catch (e: Exception) {
@@ -69,7 +69,7 @@ class CategoriesViewModel @Inject constructor(
         }
     }
 
-    fun setCategoryVisibility(categoryId: Int, visible: Boolean) {
+    fun setCategoryVisibility(categoryId: String, visible: Boolean) {
         viewModelScope.launch {
             try {
                 _uiState.update {
@@ -92,14 +92,14 @@ class CategoriesViewModel @Inject constructor(
         }
     }
 
-    fun isStaticCategory(categoryId: Int): Boolean {
+    fun isStaticCategory(categoryId: String): Boolean {
         val category = _uiState.value.categories.find { it.id == categoryId }
         return category?.isStatic ?: false
     }
 
     private fun CategoryEntity.toUiItem(): CategoryUiItem {
         return CategoryUiItem(
-            id = localId,
+            id = id,
             name = name,
             nameKey = null,
             isStatic = isSystem,

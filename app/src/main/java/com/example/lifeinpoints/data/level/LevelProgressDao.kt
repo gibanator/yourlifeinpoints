@@ -11,10 +11,10 @@ interface LevelProgressDao {
     @Update
     suspend fun update(progress: LevelProgressEntity)
 
-    @Query("SELECT * FROM level_progress WHERE id = 1")
+    @Query("SELECT * FROM level_progress WHERE id = '00000000-0000-0000-0000-000000000001'")
     suspend fun get(): LevelProgressEntity?
 
-    @Query("SELECT * FROM level_progress WHERE id = 1")
+    @Query("SELECT * FROM level_progress WHERE id = '00000000-0000-0000-0000-000000000001'")
     fun observe(): Flow<LevelProgressEntity?>
 
     @Query("DELETE FROM level_progress")

@@ -29,19 +29,19 @@ interface CategoryApi {
     @DELETE("/api/v1/category/{id}")
     suspend fun deleteCategory(
         @Header("Authorization") authorization: String,
-        @Path("id") id: Long
+        @Path("id") id: String
     ): Response<Unit>
 
     @PATCH("/api/v1/category/{id}")
     suspend fun updateCategory(
         @Header("Authorization") authorization: String,
-        @Path("id") id: Long,
+        @Path("id") id: String,
         @Body request: CategoryUpdateRequest
     ): Response<Unit>
 
     @PATCH("/api/v1/category/{id}/visibility/switch")
     suspend fun switchCategoryVisibility(
         @Header("Authorization") authorization: String,
-        @Path("id") id: Int
+        @Path("id") id: String
     ): CategoryVisibilitySwitchResponse
 }

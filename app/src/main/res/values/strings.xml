@@ -90,6 +90,7 @@
     <string name="error_firebase_token_missing">Firebase ID token is missing</string>
     <string name="error_categories_load_failed">Failed to load categories</string>
     <string name="error_category_not_found">Category not found</string>
+    <string name="error_category_already_exists">A category with this name already exists</string>
     <string name="error_category_create_failed">Failed to create category</string>
     <string name="error_category_create_failed_http">Failed to create category: HTTP %1$d</string>
     <string name="error_category_update_failed_http">Failed to update category: HTTP %1$d</string>

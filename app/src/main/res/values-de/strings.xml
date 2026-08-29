@@ -90,6 +90,7 @@
     <string name="error_firebase_token_missing">Firebase-ID-Token fehlt</string>
     <string name="error_categories_load_failed">Kategorien konnten nicht geladen werden</string>
     <string name="error_category_not_found">Kategorie nicht gefunden</string>
+    <string name="error_category_already_exists">Eine Kategorie mit diesem Namen existiert bereits</string>
     <string name="error_category_create_failed">Kategorie konnte nicht erstellt werden</string>
     <string name="error_category_create_failed_http">Kategorie konnte nicht erstellt werden: HTTP %1$d</string>
     <string name="error_category_update_failed_http">Kategorie konnte nicht aktualisiert werden: HTTP %1$d</string>
@@ -197,6 +198,15 @@
     <string name="ai_mode_back_content_description">Zurück</string>
     <string name="ai_mode_mic_content_description">Sprache aufnehmen</string>
     <string name="ai_mode_model_picker_content_description">Modell wählen</string>
+    <string name="ai_mode_stop_recording_content_description">Aufnahme stoppen</string>
+    <string name="ai_mode_recording_status">Aufnahme läuft… Tippe erneut auf die Schaltfläche, um zu stoppen.</string>
+    <string name="ai_mode_transcribing_status">Audio wird transkribiert…</string>
+    <string name="ai_mode_microphone_permission_denied">Mikrofonberechtigung wurde verweigert.</string>
+    <string name="ai_mode_voice_sheet_title">Spracheingabe</string>
+    <string name="ai_mode_voice_sheet_ready">Bereit zur Aufnahme.</string>
+    <string name="ai_mode_start_recording_button">Aufnahme starten</string>
+    <string name="ai_mode_stop_recording_button">Stoppen und transkribieren</string>
+    <string name="ai_mode_close_button">Schließen</string>
 
     <!-- AI Errors -->
     <string name="ai_error_http">KI-Fehler (%1$d)</string>

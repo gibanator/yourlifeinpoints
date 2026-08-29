@@ -25,15 +25,15 @@ class CommentTemplatesViewModel @Inject constructor(
     val isSystem: StateFlow<Boolean> = _isSystem.asStateFlow()
     private var categoryJob: Job? = null
 
-    fun observeTemplates(categoryId: Int): Flow<List<CommentTemplateEntity>> {
+    fun observeTemplates(categoryId: String): Flow<List<CommentTemplateEntity>> {
         return templatesRepository.observeByCategory(categoryId)
     }
 
-    fun loadCategoryName(categoryId: Int) {
+    fun loadCategoryName(categoryId: String) {
         categoryJob?.cancel()
         categoryJob = viewModelScope.launch {
             categoriesRepository.observeAll()
-                .map { categories -> categories.firstOrNull { it.localId == categoryId } }
+                .map { categories -> categories.firstOrNull { it.id == categoryId } }
                 .distinctUntilChanged()
                 .collect { category ->
                     _categoryName.value = category?.name
@@ -43,7 +43,7 @@ class CommentTemplatesViewModel @Inject constructor(
         }
     }
 
-    fun saveSlot(categoryId: Int, position: Int, text: String) {
+    fun saveSlot(categoryId: String, position: Int, text: String) {
         require(position in 0..4)
         viewModelScope.launch {
             templatesRepository.upsertTemplate(
@@ -54,7 +54,7 @@ class CommentTemplatesViewModel @Inject constructor(
         }
     }
 
-    fun clearSlot(categoryId: Int, position: Int) {
+    fun clearSlot(categoryId: String, position: Int) {
         require(position in 0..4)
         viewModelScope.launch {
             templatesRepository.clearSlot(categoryId, position)

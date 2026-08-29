@@ -2,6 +2,7 @@ package com.example.lifeinpoints.data
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
 import com.example.lifeinpoints.data.category.CategoryDao
 import com.example.lifeinpoints.data.category.CategoryEntity
 import com.example.lifeinpoints.data.categoryTemplate.CommentTemplateDao
@@ -14,12 +15,12 @@ import com.example.lifeinpoints.data.level.LevelProgressDao
 import com.example.lifeinpoints.data.level.LevelProgressEntity
 import com.example.lifeinpoints.data.level.SkillPointsDao
 import com.example.lifeinpoints.data.level.SkillPointsEntity
-import com.example.lifeinpoints.data.outbox.OutboxDao
 import com.example.lifeinpoints.data.target.TargetDao
 import com.example.lifeinpoints.data.target.TargetEntity
 import com.example.lifeinpoints.data.target.TargetSelectionDao
 import com.example.lifeinpoints.data.target.TargetSelectionEntity
-import com.example.lifeinpoints.data.outbox.OutboxOperationEntity
+import com.example.lifeinpoints.data.pending.PendingSyncDao
+import com.example.lifeinpoints.data.pending.PendingSyncEntity
 
 @Database(
     entities = [
@@ -31,11 +32,12 @@ import com.example.lifeinpoints.data.outbox.OutboxOperationEntity
         SkillPointsEntity::class,
         TargetEntity::class,
         TargetSelectionEntity::class,
-        OutboxOperationEntity::class
+        PendingSyncEntity::class
     ],
-    version = 24,
+    version = 1,
     exportSchema = false
 )
+@TypeConverters(DateConverters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun categoryDao(): CategoryDao
     abstract fun dailyProgressDao(): DailyCategoryProgressDao
@@ -46,5 +48,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun targetDao(): TargetDao
     abstract fun targetSelectionDao(): TargetSelectionDao
 
-    abstract fun outboxDao(): OutboxDao
+    abstract fun pendingSyncDao(): PendingSyncDao
 }

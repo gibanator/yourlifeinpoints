@@ -2,7 +2,6 @@ package com.example.lifeinpoints.data.target
 
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
-import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -14,37 +13,44 @@ class TargetRepository @Inject constructor(
 
     fun observeAll(): Flow<List<TargetEntity>> = dao.observeAll()
 
-    suspend fun getSelectedForDate(date: String): Set<Int> =
+    suspend fun getById(id: String): TargetEntity? =
+        dao.getById(id)
+
+    suspend fun getSelection(
+        targetId: String,
+        date: String
+    ): TargetSelectionEntity? =
+        selectionDao.get(targetId, date)
+
+    suspend fun getSelectedForDate(date: String): Set<String> =
         selectionDao.getSelectedForDate(date).toSet()
 
-    fun observeSelectedForDate(date: String): Flow<List<Int>> =
+    fun observeSelectedForDate(date: String): Flow<List<String>> =
         selectionDao.observeSelectedForDate(date)
 
     suspend fun addTarget(name: String, days: Int, deadline: LocalDate?) {
-        val deadlineMillis = deadline?.atStartOfDay(ZoneId.systemDefault())?.toInstant()?.toEpochMilli()
-        dao.insert(TargetEntity(name = name, days = days, deadlineMillis = deadlineMillis))
+        dao.insert(TargetEntity(name = name, days = days, deadline = deadline))
     }
 
-    suspend fun deleteTarget(id: Int) = dao.deleteById(id)
+    suspend fun deleteTarget(id: String) = dao.deleteById(id)
 
-    suspend fun updateTarget(id: Int, name: String, days: Int, deadline: LocalDate?) {
-        val deadlineMillis = deadline?.atStartOfDay(ZoneId.systemDefault())?.toInstant()?.toEpochMilli()
-        dao.update(id, name, days, deadlineMillis)
+    suspend fun updateTarget(id: String, name: String, days: Int, deadline: LocalDate?) {
+        dao.update(id, name, days, deadline)
     }
 
-    suspend fun completeTarget(id: Int) = dao.markCompleted(id)
+    suspend fun completeTarget(id: String) = dao.markCompleted(id)
 
-    suspend fun extendTarget(id: Int, additionalDays: Int) = dao.addDays(id, additionalDays)
+    suspend fun extendTarget(id: String, additionalDays: Int) = dao.addDays(id, additionalDays)
 
     suspend fun getGoalReachedTargets(): List<TargetEntity> = dao.getGoalReachedTargets()
 
     fun observeCompleted(): Flow<List<TargetEntity>> = dao.observeCompleted()
 
-    fun observeCompletedDaysForTarget(targetId: Int): Flow<List<String>> =
+    fun observeCompletedDaysForTarget(targetId: String): Flow<List<String>> =
         selectionDao.observeCompletedDaysForTarget(targetId)
 
     // Returns true if now selected, false if deselected
-    suspend fun toggleSelection(targetId: Int, date: String): Boolean {
+    suspend fun toggleSelection(targetId: String, date: String): Boolean {
         val inserted = selectionDao.insert(TargetSelectionEntity(targetId, date))
         return if (inserted >= 0L) {
             dao.incrementDaysSelected(targetId)
@@ -54,5 +60,24 @@ class TargetRepository @Inject constructor(
             dao.decrementDaysSelected(targetId)
             false
         }
+    }
+
+    suspend fun applyRemote(target: TargetEntity) {
+        dao.upsert(target)
+    }
+
+    suspend fun applyRemoteDelete(id: String) {
+        dao.deleteLocal(id)
+    }
+
+    suspend fun applyRemoteSelection(selection: TargetSelectionEntity) {
+        selectionDao.upsert(selection)
+    }
+
+    suspend fun applyRemoteSelectionDelete(
+        targetId: String,
+        date: String
+    ) {
+        selectionDao.deleteLocal(targetId, date)
     }
 }

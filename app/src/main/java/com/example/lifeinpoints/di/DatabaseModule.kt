@@ -55,5 +55,5 @@ object DatabaseModule {
     fun provideTargetSelectionDao(db: AppDatabase): TargetSelectionDao = db.targetSelectionDao()
 
     @Provides
-    fun provideOutboxDao(db: AppDatabase) = db.outboxDao()
+    fun providePendingSyncDao(db: AppDatabase) = db.pendingSyncDao()
 }

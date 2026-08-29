@@ -90,6 +90,7 @@
     <string name="error_firebase_token_missing">Le jeton d\'identification Firebase est manquant</string>
     <string name="error_categories_load_failed">Échec du chargement des catégories</string>
     <string name="error_category_not_found">Catégorie introuvable</string>
+    <string name="error_category_already_exists">Une catégorie avec ce nom existe déjà</string>
     <string name="error_category_create_failed">Échec de la création de la catégorie</string>
     <string name="error_category_create_failed_http">Échec de la création de la catégorie : HTTP %1$d</string>
     <string name="error_category_update_failed_http">Échec de la mise à jour de la catégorie : HTTP %1$d</string>
@@ -197,6 +198,15 @@
     <string name="ai_mode_back_content_description">Retour</string>
     <string name="ai_mode_mic_content_description">Enregistrer la voix</string>
     <string name="ai_mode_model_picker_content_description">Choisir un modèle</string>
+    <string name="ai_mode_stop_recording_content_description">Arrêter l\'enregistrement</string>
+    <string name="ai_mode_recording_status">Enregistrement en cours… Appuyez à nouveau sur le bouton pour arrêter.</string>
+    <string name="ai_mode_transcribing_status">Transcription de l\'audio…</string>
+    <string name="ai_mode_microphone_permission_denied">L\'autorisation du microphone a été refusée.</string>
+    <string name="ai_mode_voice_sheet_title">Saisie vocale</string>
+    <string name="ai_mode_voice_sheet_ready">Prêt à enregistrer.</string>
+    <string name="ai_mode_start_recording_button">Démarrer l\'enregistrement</string>
+    <string name="ai_mode_stop_recording_button">Arrêter et transcrire</string>
+    <string name="ai_mode_close_button">Fermer</string>
 
     <!-- AI Errors -->
     <string name="ai_error_http">Erreur IA (%1$d)</string>

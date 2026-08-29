@@ -5,10 +5,14 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface DailyCategoryProgressDao {
+
+    @Upsert
+    suspend fun upsert(row: DailyCategoryProgressEntity)
 
     @Query("""
         SELECT *
@@ -36,8 +40,8 @@ interface DailyCategoryProgressDao {
     @Query("DELETE FROM daily_category_progress")
     suspend fun deleteAll()
 
-    @Query("DELETE FROM daily_category_progress WHERE categoryLocalId IN (:categoryIds)")
-    suspend fun deleteByCategoryIds(categoryIds: List<Int>)
+    @Query("DELETE FROM daily_category_progress WHERE categoryId IN (:categoryIds)")
+    suspend fun deleteByCategoryIds(categoryIds: List<String>)
 
     @Transaction
     suspend fun rewriteDay(

@@ -44,7 +44,7 @@ import com.example.lifeinpoints.core.ui.category.categoryDisplayName
 @Composable
 fun CommentTemplatesCategoriesScreen(
     onBack: () -> Unit = {},
-    onOpenCategoryTemplates: (Int) -> Unit = {}, // categoryId
+    onOpenCategoryTemplates: (String) -> Unit = {}, // categoryId
     vm: CategoriesViewModel = hiltViewModel()
 ) {
     val uiState by vm.uiState.collectAsState()

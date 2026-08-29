@@ -90,6 +90,7 @@
     <string name="error_firebase_token_missing">Falta el token de ID de Firebase</string>
     <string name="error_categories_load_failed">No se pudieron cargar las categorías</string>
     <string name="error_category_not_found">Categoría no encontrada</string>
+    <string name="error_category_already_exists">Ya existe una categoría con este nombre</string>
     <string name="error_category_create_failed">No se pudo crear la categoría</string>
     <string name="error_category_create_failed_http">No se pudo crear la categoría: HTTP %1$d</string>
     <string name="error_category_update_failed_http">No se pudo actualizar la categoría: HTTP %1$d</string>
@@ -197,6 +198,15 @@
     <string name="ai_mode_back_content_description">Atrás</string>
     <string name="ai_mode_mic_content_description">Grabar voz</string>
     <string name="ai_mode_model_picker_content_description">Elegir modelo</string>
+    <string name="ai_mode_stop_recording_content_description">Detener grabación</string>
+    <string name="ai_mode_recording_status">Grabando… Toca el botón de nuevo para detener.</string>
+    <string name="ai_mode_transcribing_status">Transcribiendo audio…</string>
+    <string name="ai_mode_microphone_permission_denied">Se denegó el permiso del micrófono.</string>
+    <string name="ai_mode_voice_sheet_title">Entrada de voz</string>
+    <string name="ai_mode_voice_sheet_ready">Listo para grabar.</string>
+    <string name="ai_mode_start_recording_button">Iniciar grabación</string>
+    <string name="ai_mode_stop_recording_button">Detener y transcribir</string>
+    <string name="ai_mode_close_button">Cerrar</string>
 
     <!-- AI Errors -->
     <string name="ai_error_http">Error de IA (%1$d)</string>

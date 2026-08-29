@@ -8,5 +8,7 @@ import androidx.room.PrimaryKey
 data class DayCompletionEntity(
     @PrimaryKey
     val date: String, // формат "YYYY-MM-DD"
-    val xpEarned: Int = 0
+    val xpEarned: Int = 0,
+    val isDeleted: Boolean = false,
+    val updatedAt: Long = System.currentTimeMillis()
 )

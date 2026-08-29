@@ -130,7 +130,7 @@ fun AppNavHost(
         }
 
         composable("edit_category/{categoryId}") { backStackEntry ->
-            val categoryId = backStackEntry.arguments?.getString("categoryId")?.toIntOrNull() ?: 0
+            val categoryId = backStackEntry.arguments?.getString("categoryId").orEmpty()
             EditCategoryScreen(
                 categoryId = categoryId,
                 onBack = { navController.popBackStack() },
@@ -148,10 +148,10 @@ fun AppNavHost(
         composable(
             route = "edit_templates/{categoryId}",
             arguments = listOf(
-                navArgument("categoryId") { type = NavType.IntType }
+                navArgument("categoryId") { type = NavType.StringType }
             )
         ) { backStackEntry ->
-            val categoryId = backStackEntry.arguments!!.getInt("categoryId")
+            val categoryId = backStackEntry.arguments?.getString("categoryId").orEmpty()
             EditCommentTemplatesScreen(
                 categoryId = categoryId,
                 onBack = { navController.popBackStack() }

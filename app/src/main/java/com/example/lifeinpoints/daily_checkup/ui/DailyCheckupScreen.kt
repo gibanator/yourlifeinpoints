@@ -120,7 +120,21 @@ fun DailyCheckupScreen(
     // Состояние для скролла всего экрана
     val scrollState = rememberScrollState()
 
+    val weekPagerState = rememberPagerState(initialPage = 1, pageCount = { 3 })
     val pagerState = rememberPagerState(initialPage = 1, pageCount = { 3 })
+
+    LaunchedEffect(weekPagerState) {
+        snapshotFlow { weekPagerState.isScrollInProgress }
+            .distinctUntilChanged()
+            .filter { !it } // when swipe ends
+            .collect {
+                when (weekPagerState.currentPage) {
+                    0 -> vm.toPrevWeek()
+                    2 -> vm.toNextWeek()
+                }
+                weekPagerState.scrollToPage(1)
+            }
+    }
 
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.isScrollInProgress }
@@ -164,13 +178,6 @@ fun DailyCheckupScreen(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(vGap)
             ) {
-                WeekBarWithButtons(
-                    days = uiState.currentWeek,
-                    onDaySelected = vm::onDaySelected,
-                    toPrevWeek = vm::toPrevWeek,
-                    toNextWeek = vm::toNextWeek,
-                )
-
                 HorizontalPager(
                     state = pagerState,
                     contentPadding = PaddingValues(horizontal = hPad),
@@ -182,6 +189,20 @@ fun DailyCheckupScreen(
                             .verticalScroll(scrollState),
                         verticalArrangement = Arrangement.spacedBy(vGap)
                     ) {
+                        HorizontalPager(
+                            state = weekPagerState,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp)
+                        ) { _ ->
+                            WeekBarWithButtons(
+                                days = uiState.currentWeek,
+                                onDaySelected = vm::onDaySelected,
+                                toPrevWeek = vm::toPrevWeek,
+                                toNextWeek = vm::toNextWeek,
+                            )
+                        }
+
                         if (gameModeEnabled) {
                             XpProgressBar(
                                 levelState = levelState,
@@ -530,12 +551,12 @@ fun WeekBarWithButtons(
 @Composable
 fun CategoryListCard(
     categories: List<CategoryUi>,
-    selectedCategories: Set<Int>,
+    selectedCategories: Set<String>,
     isDayEnded: Boolean,
     isMultiplierMode: Boolean,
     expanded: Boolean,
     onHeaderClick: () -> Unit,
-    onCategoryClick: (Int) -> Unit,
+    onCategoryClick: (String) -> Unit,
     onToggleMultiplierMode: () -> Unit,
     onAddComment: () -> Unit,
     modifier: Modifier = Modifier
@@ -596,12 +617,12 @@ fun CategoryListCard(
 @Composable
 fun TargetListCard(
     targets: List<TargetUi>,
-    selectedTargets: Set<Int>,
+    selectedTargets: Set<String>,
     isDayEnded: Boolean,
     completedCount: Int,
     expanded: Boolean,
     onHeaderClick: () -> Unit,
-    onTargetClick: (Int) -> Unit,
+    onTargetClick: (String) -> Unit,
     onTargetSettingsClick: (TargetUi) -> Unit,
     onAddTarget: () -> Unit,
     onViewCompleted: () -> Unit,

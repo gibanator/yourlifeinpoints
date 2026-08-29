@@ -32,8 +32,8 @@ import com.example.lifeinpoints.statistics.CategoryStats
 @Composable
 fun CategoryFilter(
     categories: List<CategoryStats>,
-    selectedCategoryIds: Set<Int>,
-    onCategoryToggle: (Int) -> Unit,
+    selectedCategoryIds: Set<String>,
+    onCategoryToggle: (String) -> Unit,
     onSelectAll: () -> Unit,
     onDeselectAll: () -> Unit,
     screenHeight: Dp,

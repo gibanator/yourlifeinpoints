@@ -4,7 +4,7 @@ package com.example.lifeinpoints.daily_checkup.ui
 import java.time.LocalDate
 
 data class CategoryUi(
-    val id: Int,
+    val id: String,
     val name: String,
     val isSystem: Boolean,
     val nameKey: String?
@@ -12,7 +12,7 @@ data class CategoryUi(
 )
 
 data class TargetUi(
-    val id: Int,
+    val id: String,
     val name: String,
     val nameKey: String?,
     val days: Int,
@@ -38,22 +38,22 @@ data class DailyCheckupUiState (
     val selectedDate: LocalDate = LocalDate.now(),
 
     val isDayEnded: Boolean = false,
-    val selectedCategories: Set<Int> = emptySet(),
+    val selectedCategories: Set<String> = emptySet(),
     val allCategories: List<CategoryUi> = emptyList(),
     val isMultiplierMode: Boolean = false,
     val orderedCategories: List<CategoryUi> = emptyList(),
 
-    val commentDrafts: Map<Int, String> = emptyMap(),
-    val savedComments: Map<Int, String?> = emptyMap(),
+    val commentDrafts: Map<String, String> = emptyMap(),
+    val savedComments: Map<String, String?> = emptyMap(),
 
-    val templatesByCategory: Map<Int, List<String>> = emptyMap(),
+    val templatesByCategory: Map<String, List<String>> = emptyMap(),
 
     val isAiModeVisible: Boolean = false,
     val isAiLoading: Boolean = false,
     val aiError: String? = null,
 
     val targets: List<TargetUi> = emptyList(),
-    val selectedTargets: Set<Int> = emptySet(),
+    val selectedTargets: Set<String> = emptySet(),
     val completedTargets: List<TargetUi> = emptyList(),
 
     val isVoiceRecognitionVisible: Boolean = false

@@ -3,7 +3,7 @@ package com.example.lifeinpoints.daily_checkup.ui
 import java.time.LocalDate
 
 data class EditTargetUiState(
-    val targetId: Int = -1,
+    val targetId: String = "",
     val name: String = "",
     val daysText: String = "",
     val deadline: LocalDate? = null,

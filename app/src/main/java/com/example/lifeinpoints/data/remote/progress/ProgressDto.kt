@@ -6,7 +6,7 @@ data class ProgressDayRequest(
 )
 
 data class ProgressItemDto(
-    val categoryId: Int,
+    val categoryId: String,
     val completed: Boolean,
     val comment: String?
 )

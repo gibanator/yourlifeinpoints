@@ -4,7 +4,7 @@ import com.google.gson.annotations.SerializedName
 
 data class CategoryDto(
     @SerializedName(value = "id", alternate = ["categoryId", "category_id"])
-    val id: Int? = null,
+    val id: String? = null,
     val name: String,
     @SerializedName(value = "active", alternate = ["isActive", "is_active"])
     val active: Boolean = true,
@@ -13,12 +13,13 @@ data class CategoryDto(
 )
 
 data class CategoryCreateRequest(
+    val id: String,
     val name: String
 )
 
 data class CategoryCreateResponse(
     @SerializedName(value = "id", alternate = ["categoryId", "category_id"])
-    val id: Long? = null
+    val id: String? = null
 )
 
 data class CategoryUpdateRequest(
@@ -29,7 +30,7 @@ data class CategoryUpdateRequest(
 
 data class CategoryVisibilitySwitchResponse(
     @SerializedName(value = "id", alternate = ["categoryId", "category_id"])
-    val id: Int? = null,
+    val id: String? = null,
     @SerializedName(value = "visible", alternate = ["isVisible", "is_visible"])
     val visible: Boolean
 )

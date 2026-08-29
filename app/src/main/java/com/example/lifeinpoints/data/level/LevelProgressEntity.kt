@@ -5,8 +5,8 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "level_progress")
 data class LevelProgressEntity(
-    @PrimaryKey(autoGenerate = true)
-    val id: Int = 0,
+    @PrimaryKey
+    val id: String = DEFAULT_ID,
 
     val currentLevel: Int = 0,
     val currentXp: Int = 0,
@@ -26,4 +26,8 @@ data class LevelProgressEntity(
     // Для отслеживания последовательных дней
     val consecutiveDays: Int = 0,
     val lastCompletedDate: String? = null // Формат "YYYY-MM-DD"
-)
+) {
+    companion object {
+        const val DEFAULT_ID = "00000000-0000-0000-0000-000000000001"
+    }
+}

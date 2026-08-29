@@ -47,7 +47,7 @@ import com.example.lifeinpoints.R
 import com.example.lifeinpoints.core.ui.AppTopAppBar
 import com.example.lifeinpoints.core.ui.AutoSizeText
 import com.example.lifeinpoints.core.ui.theme.ThemeType
-import com.example.lifeinpoints.data.outbox.SyncStatus
+import com.example.lifeinpoints.data.pending.SyncStatus
 
 
 @OptIn(ExperimentalMaterial3Api::class)

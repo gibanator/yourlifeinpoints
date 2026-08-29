@@ -4,13 +4,14 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lifeinpoints.core.ui.theme.ThemeType
-import com.example.lifeinpoints.data.outbox.SyncStatus
-import com.example.lifeinpoints.data.outbox.SyncStatusRepository
+import com.example.lifeinpoints.data.pending.SyncStatus
+import com.example.lifeinpoints.data.pending.SyncStatusRepository
 import com.example.lifeinpoints.data.remote.auth.AuthRepository
 import com.example.lifeinpoints.data.settings.SettingsRepository
+import com.example.lifeinpoints.data.sync.SyncRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
@@ -23,41 +24,49 @@ import javax.inject.Inject
 class SettingsViewModel @Inject constructor(
     private val repo: SettingsRepository,
     private val authRepository: AuthRepository,
+    private val syncRepository: SyncRepository,
     syncStatusRepository: SyncStatusRepository
 ) : ViewModel() {
 
     private val _manualSyncState = MutableStateFlow(ManualSyncState())
-    val manualSyncState: StateFlow<ManualSyncState> = _manualSyncState.asStateFlow()
+    val manualSyncState: StateFlow<ManualSyncState> =
+        _manualSyncState.asStateFlow()
 
-    val syncStatus = syncStatusRepository.observeSyncStatus()
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5000),
-            SyncStatus.NotLoggedIn
-        )
+    val syncStatus: StateFlow<SyncStatus> =
+        syncStatusRepository.observeSyncStatus()
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = SyncStatus.NotLoggedIn
+            )
 
-    val currentTheme: StateFlow<ThemeType> = repo.currentTheme.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = ThemeType.SYSTEM
-    )
-
-    val gameModeEnabled: StateFlow<Boolean> = repo.gameModeEnabled.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = true
-    )
-
-    val isLoggedIn: StateFlow<Boolean> = authRepository.currentUser
-        .map { it != null }
-        .stateIn(
+    val currentTheme: StateFlow<ThemeType> =
+        repo.currentTheme.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = false
+            initialValue = ThemeType.SYSTEM
         )
 
+    val gameModeEnabled: StateFlow<Boolean> =
+        repo.gameModeEnabled.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = true
+        )
+
+    val isLoggedIn: StateFlow<Boolean> =
+        authRepository.currentUser
+            .map { it != null }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = false
+            )
+
     fun setTheme(theme: ThemeType) {
-        viewModelScope.launch { repo.updateTheme(theme) }
+        viewModelScope.launch {
+            repo.updateTheme(theme)
+        }
     }
 
     fun toggleGameMode() {
@@ -71,6 +80,10 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun syncNow() {
+        if (!isLoggedIn.value || manualSyncState.value.isSyncing) {
+            return
+        }
+
         viewModelScope.launch {
             syncCloud(showError = true)
         }
@@ -80,18 +93,36 @@ class SettingsViewModel @Inject constructor(
         if (!isLoggedIn.value || manualSyncState.value.isSyncing) {
             return
         }
+
         viewModelScope.launch {
             syncCloud(showError = false)
         }
     }
 
     private suspend fun syncCloud(showError: Boolean) {
-        _manualSyncState.update { it.copy(isSyncing = true, error = null) }
+        _manualSyncState.update {
+            it.copy(
+                isSyncing = true,
+                error = null
+            )
+        }
+
         try {
-            authRepository.syncCloud()
-            _manualSyncState.update { it.copy(isSyncing = false, error = null) }
+            syncRepository.sync()
+
+            _manualSyncState.update {
+                it.copy(
+                    isSyncing = false,
+                    error = null
+                )
+            }
         } catch (e: Exception) {
-            Log.e("SettingsViewModel", "Cloud sync failed", e)
+            Log.e(
+                "SettingsViewModel",
+                "Cloud sync failed",
+                e
+            )
+
             _manualSyncState.update {
                 it.copy(
                     isSyncing = false,

@@ -5,6 +5,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -16,6 +17,20 @@ interface DayCompletionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(dayCompletions: List<DayCompletionEntity>)
 
+    @Upsert
+    suspend fun upsert(dayCompletion: DayCompletionEntity)
+
+    @Query("""
+    UPDATE day_completion
+    SET isDeleted = 1,
+        updatedAt = :updatedAt
+    WHERE date = :date
+    """)
+    suspend fun markDeleted(
+        date: String,
+        updatedAt: Long
+    )
+
     @Query("SELECT * FROM day_completion WHERE date = :date")
     suspend fun getByDate(date: String): DayCompletionEntity?
 
@@ -26,7 +41,7 @@ interface DayCompletionDao {
     suspend fun exists(date: String): Boolean
 
     @Query("DELETE FROM day_completion WHERE date = :date")
-    suspend fun deleteByDate(date: String)
+    suspend fun deleteLocal(date: String)
 
     @Query("DELETE FROM day_completion")
     suspend fun deleteAll()

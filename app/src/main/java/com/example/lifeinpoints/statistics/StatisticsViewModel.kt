@@ -53,7 +53,7 @@ class StatisticsViewModel @Inject constructor(
     }
 
     // Метод для переключения выбора категории
-    fun toggleCategorySelection(categoryId: Int) {
+    fun toggleCategorySelection(categoryId: String) {
         _uiState.update { currentState ->
             val newSelectedIds = if (currentState.selectedCategoryIds.contains(categoryId)) {
                 currentState.selectedCategoryIds - categoryId
@@ -124,7 +124,7 @@ class StatisticsViewModel @Inject constructor(
         val filteredData: T,
         val categoriesToShow: List<CategoryStats>,
         val pieChartData: List<PieChartItem>,
-        val initialSelectedIds: Set<Int>
+        val initialSelectedIds: Set<String>
     )
 
     private fun processDayData(
@@ -154,7 +154,7 @@ class StatisticsViewModel @Inject constructor(
     ) {
         try {
             val currentState = _uiState.value
-            val categoryIds = allCategories.map { it.localId }
+            val categoryIds = allCategories.map { it.id }
 
             when (currentState.viewType) {
                 ViewType.MONTH -> {
@@ -243,7 +243,7 @@ class StatisticsViewModel @Inject constructor(
     // Подготовка временных данных для месяца с учетом выбранных категорий
     private fun prepareTimeSeriesDataForMonth(
         monthData: List<DayStatistics>,
-        selectedCategoryIds: Set<Int>
+        selectedCategoryIds: Set<String>
     ): List<TimeSeriesData> {
         if (monthData.isEmpty() || selectedCategoryIds.isEmpty()) return emptyList()
 
@@ -264,7 +264,7 @@ class StatisticsViewModel @Inject constructor(
     // Подготовка временных данных для недели с учетом выбранных категорий
     private fun prepareTimeSeriesDataForWeek(
         weekData: List<DayStatistics>,
-        selectedCategoryIds: Set<Int>
+        selectedCategoryIds: Set<String>
     ): List<TimeSeriesData> {
         if (weekData.isEmpty() || selectedCategoryIds.isEmpty()) return emptyList()
 
@@ -284,7 +284,7 @@ class StatisticsViewModel @Inject constructor(
     // Подготовка временных данных для года с учетом выбранных категорий
     private fun prepareTimeSeriesDataForYear(
         yearData: List<MonthStatistics>,
-        selectedCategoryIds: Set<Int>
+        selectedCategoryIds: Set<String>
     ): List<TimeSeriesData> {
         if (yearData.isEmpty() || selectedCategoryIds.isEmpty()) return emptyList()
 
@@ -376,7 +376,7 @@ class StatisticsViewModel @Inject constructor(
 
     private fun loadMonthData(
         month: YearMonth,
-        categoryIds: List<Int>,
+        categoryIds: List<String>,
         completedDates: Set<String>,
         progressByDate: Map<String, List<DailyCategoryProgressEntity>>
     ): List<DayStatistics> {
@@ -390,7 +390,7 @@ class StatisticsViewModel @Inject constructor(
 
             if (isDayCompleted) {
                 val dailyProgress = progressByDate[dateString].orEmpty()
-                val progressMap = dailyProgress.associate { it.categoryLocalId to it.value }
+                val progressMap = dailyProgress.associate { it.categoryId to it.value }
                 val totalSelected = progressMap.values.count { it }
 
                 val categorySelections = categoryIds.associateWith { categoryId ->
@@ -423,7 +423,7 @@ class StatisticsViewModel @Inject constructor(
 
     private fun loadWeekData(
         weekStart: LocalDate,
-        categoryIds: List<Int>,
+        categoryIds: List<String>,
         completedDates: Set<String>,
         progressByDate: Map<String, List<DailyCategoryProgressEntity>>
     ): List<DayStatistics> {
@@ -437,7 +437,7 @@ class StatisticsViewModel @Inject constructor(
 
             if (isDayCompleted) {
                 val dailyProgress = progressByDate[dateString].orEmpty()
-                val progressMap = dailyProgress.associate { it.categoryLocalId to it.value }
+                val progressMap = dailyProgress.associate { it.categoryId to it.value }
                 val totalSelected = progressMap.values.count { it }
 
                 val categorySelections = categoryIds.associateWith { categoryId ->
@@ -472,7 +472,7 @@ class StatisticsViewModel @Inject constructor(
 
     private fun loadYearData(
         year: Year,
-        categoryIds: List<Int>,
+        categoryIds: List<String>,
         completedDates: Set<String>,
         progressByDate: Map<String, List<DailyCategoryProgressEntity>>
     ): List<MonthStatistics> {
@@ -482,7 +482,7 @@ class StatisticsViewModel @Inject constructor(
             val yearMonth = YearMonth.of(year.value, monthNumber)
             val monthName = yearMonth.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())
 
-            val categorySums = mutableMapOf<Int, Int>()
+            val categorySums = mutableMapOf<String, Int>()
             categoryIds.forEach { categoryId ->
                 categorySums[categoryId] = 0
             }
@@ -497,7 +497,7 @@ class StatisticsViewModel @Inject constructor(
 
                 if (isDayCompleted) {
                     val dailyProgress = progressByDate[dateString].orEmpty()
-                    val progressMap = dailyProgress.associate { it.categoryLocalId to it.value }
+                    val progressMap = dailyProgress.associate { it.categoryId to it.value }
 
                     progressMap.forEach { (categoryId, isSelected) ->
                         if (isSelected && categoryId in categoryIds) {
@@ -524,12 +524,12 @@ class StatisticsViewModel @Inject constructor(
     private fun findRelevantCategories(
         data: List<DayStatistics>,
         allCategories: List<CategoryEntity>
-    ): Set<Int> {
-        val relevantCategoryIds = mutableSetOf<Int>()
+    ): Set<String> {
+        val relevantCategoryIds = mutableSetOf<String>()
 
         allCategories
             .filter { it.isVisible }
-            .forEach { category -> relevantCategoryIds.add(category.localId) }
+            .forEach { category -> relevantCategoryIds.add(category.id) }
 
         data.forEach { dayData ->
             if (dayData.totalSelected > 0) {
@@ -547,12 +547,12 @@ class StatisticsViewModel @Inject constructor(
     private fun findRelevantCategoriesForYear(
         yearData: List<MonthStatistics>,
         allCategories: List<CategoryEntity>
-    ): Set<Int> {
-        val relevantCategoryIds = mutableSetOf<Int>()
+    ): Set<String> {
+        val relevantCategoryIds = mutableSetOf<String>()
 
         allCategories
             .filter { it.isVisible }
-            .forEach { category -> relevantCategoryIds.add(category.localId) }
+            .forEach { category -> relevantCategoryIds.add(category.id) }
 
         yearData.forEach { monthData ->
             monthData.categorySums.forEach { (categoryId, sum) ->
@@ -567,12 +567,12 @@ class StatisticsViewModel @Inject constructor(
 
     private fun filterCategories(
         allCategories: List<CategoryEntity>,
-        relevantCategoryIds: Set<Int>
+        relevantCategoryIds: Set<String>
     ): List<CategoryStats> {
         return allCategories
-            .filter { category -> category.localId in relevantCategoryIds }
+            .filter { category -> category.id in relevantCategoryIds }
             .map { category -> CategoryStats(
-                id = category.localId,
+                id = category.id,
                 name = category.name,
                 nameKey = null,
                 isVisible = category.isVisible,
@@ -582,7 +582,7 @@ class StatisticsViewModel @Inject constructor(
 
     private fun filterDayDataForRelevantCategories(
         data: List<DayStatistics>,
-        relevantCategoryIds: Set<Int>
+        relevantCategoryIds: Set<String>
     ): List<DayStatistics> {
         return data.map { dayData ->
             val filteredSelections = dayData.categorySelections
@@ -596,7 +596,7 @@ class StatisticsViewModel @Inject constructor(
 
     private fun filterYearDataForRelevantCategories(
         yearData: List<MonthStatistics>,
-        relevantCategoryIds: Set<Int>
+        relevantCategoryIds: Set<String>
     ): List<MonthStatistics> {
         return yearData.map { monthData ->
             val filteredSums = monthData.categorySums
@@ -695,7 +695,7 @@ class StatisticsViewModel @Inject constructor(
     ): List<PieChartItem> {
         if (categories.isEmpty()) return emptyList()
 
-        val categoryCounts = mutableMapOf<Int, Int>()
+        val categoryCounts = mutableMapOf<String, Int>()
         data.forEach { day ->
             if (day.totalSelected > 0) {
                 day.categorySelections.forEach { (categoryId, isSelected) ->
@@ -723,7 +723,7 @@ class StatisticsViewModel @Inject constructor(
     ): List<PieChartItem> {
         if (categories.isEmpty()) return emptyList()
 
-        val categoryCounts = mutableMapOf<Int, Int>()
+        val categoryCounts = mutableMapOf<String, Int>()
         yearData.forEach { month ->
             month.categorySums.forEach { (categoryId, sum) ->
                 if (sum > 0) {

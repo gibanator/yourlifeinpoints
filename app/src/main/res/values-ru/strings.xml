@@ -90,6 +90,7 @@
     <string name="error_firebase_token_missing">Отсутствует Firebase ID токен</string>
     <string name="error_categories_load_failed">Не удалось загрузить категории</string>
     <string name="error_category_not_found">Категория не найдена</string>
+    <string name="error_category_already_exists">Категория с таким названием уже существует</string>
     <string name="error_category_create_failed">Не удалось создать категорию</string>
     <string name="error_category_create_failed_http">Не удалось создать категорию: HTTP %1$d</string>
     <string name="error_category_update_failed_http">Не удалось обновить категорию: HTTP %1$d</string>

@@ -12,15 +12,15 @@ import dagger.assisted.AssistedInject
 class OutboxSyncWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
-    private val syncer: OutboxSyncer,
+    private val syncRepository: SyncRepository,
 ): CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
         return try {
-            syncer.syncOnce()
+            syncRepository.sync()
             Result.success()
         } catch (e: Exception) {
-            Log.e("OutboxWorker", "Sync failed", e)
+            Log.e("SyncWorker", "Sync failed", e)
             Result.retry()
         }
     }

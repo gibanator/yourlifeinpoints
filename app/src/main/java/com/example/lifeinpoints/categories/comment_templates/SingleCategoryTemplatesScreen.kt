@@ -23,7 +23,7 @@ import com.example.lifeinpoints.core.ui.category.categoryDisplayName
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditCommentTemplatesScreen(
-    categoryId: Int,
+    categoryId: String,
     onBack: () -> Unit,
     vm: CommentTemplatesViewModel = hiltViewModel()
 ) {

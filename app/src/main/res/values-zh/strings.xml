@@ -90,6 +90,7 @@
     <string name="error_firebase_token_missing">缺少 Firebase ID 令牌</string>
     <string name="error_categories_load_failed">加载分类失败</string>
     <string name="error_category_not_found">未找到该分类</string>
+    <string name="error_category_already_exists">已存在同名分类</string>
     <string name="error_category_create_failed">创建分类失败</string>
     <string name="error_category_create_failed_http">创建分类失败：HTTP %1$d</string>
     <string name="error_category_update_failed_http">更新分类失败：HTTP %1$d</string>
@@ -197,6 +198,15 @@
     <string name="ai_mode_back_content_description">返回</string>
     <string name="ai_mode_mic_content_description">录音</string>
     <string name="ai_mode_model_picker_content_description">选择模型</string>
+    <string name="ai_mode_stop_recording_content_description">停止录音</string>
+    <string name="ai_mode_recording_status">正在录音… 再次点击按钮即可停止。</string>
+    <string name="ai_mode_transcribing_status">正在转写音频…</string>
+    <string name="ai_mode_microphone_permission_denied">麦克风权限已被拒绝。</string>
+    <string name="ai_mode_voice_sheet_title">语音输入</string>
+    <string name="ai_mode_voice_sheet_ready">已准备好录音。</string>
+    <string name="ai_mode_start_recording_button">开始录音</string>
+    <string name="ai_mode_stop_recording_button">停止并转写</string>
+    <string name="ai_mode_close_button">关闭</string>
 
     <!-- AI Errors -->
     <string name="ai_error_http">AI 错误（%1$d）</string>

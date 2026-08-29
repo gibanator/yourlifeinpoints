@@ -1,13 +1,10 @@
-// com.example.lifeinpoints.data.daycompletion/DayCompletionRepository.kt
 package com.example.lifeinpoints.data.daycompletion
 
-//import android.util.Log
 import androidx.room.withTransaction
 import com.example.lifeinpoints.calendar.DayInMonth
 import com.example.lifeinpoints.data.AppDatabase
-import com.example.lifeinpoints.data.outbox.OutboxDao
-import com.example.lifeinpoints.data.outbox.OutboxOperationEntity
-import com.example.lifeinpoints.data.outbox.OutboxOperationType
+import com.example.lifeinpoints.data.pending.PendingSyncRepository
+import com.example.lifeinpoints.data.pending.SyncEntityType
 import com.example.lifeinpoints.data.sync.SyncScheduler
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -20,22 +17,39 @@ class DayCompletionRepository @Inject constructor(
     private val database: AppDatabase,
     private val dao: DayCompletionDao,
     private val syncScheduler: SyncScheduler,
-    private val outboxDao: OutboxDao
+    private val pendingSyncRepository: PendingSyncRepository
 ) {
-    suspend fun getCompletedEntity(date: String): DayCompletionEntity? {
-        return dao.getByDate(date)
-    }
+
+    suspend fun getCompletedEntity(date: String): DayCompletionEntity? =
+        dao.getByDate(date)
 
     suspend fun markCompleted(date: String, xpEarned: Int) {
         database.withTransaction {
-            dao.insert(
-                DayCompletionEntity(
-                    date = date,
-                    xpEarned = xpEarned
-                )
-            )
+            val existing = dao.getByDate(date)
 
-            enqueueSaveDayCompletion(date)
+            if (existing == null) {
+                dao.insert(
+                    DayCompletionEntity(
+                        date = date,
+                        xpEarned = xpEarned,
+                        isDeleted = false,
+                        updatedAt = System.currentTimeMillis()
+                    )
+                )
+            } else {
+                dao.upsert(
+                    existing.copy(
+                        xpEarned = xpEarned,
+                        isDeleted = false,
+                        updatedAt = System.currentTimeMillis()
+                    )
+                )
+            }
+
+            pendingSyncRepository.enqueueKey(
+                type = SyncEntityType.DAY_COMPLETION,
+                syncKey = date
+            )
         }
 
         syncScheduler.enqueueSync()
@@ -43,58 +57,52 @@ class DayCompletionRepository @Inject constructor(
 
     suspend fun unmarkCompleted(date: String) {
         database.withTransaction {
-            dao.deleteByDate(date)
+            dao.markDeleted(
+                date = date,
+                updatedAt = System.currentTimeMillis()
+            )
 
-            enqueueSaveDayCompletion(date)
+            pendingSyncRepository.enqueueKey(
+                type = SyncEntityType.DAY_COMPLETION,
+                syncKey = date
+            )
         }
 
         syncScheduler.enqueueSync()
     }
 
-    suspend fun isCompleted(date: String): Boolean {
-        return dao.exists(date)
-    }
+    suspend fun isCompleted(date: String): Boolean =
+        dao.exists(date)
 
-    fun observeDayCompletion(date: String): Flow<Boolean> {
-        return dao.observeByDate(date).map { entity ->
-            entity != null
+    fun observeDayCompletion(date: String): Flow<Boolean> =
+        dao.observeByDate(date).map { entity ->
+            entity != null && !entity.isDeleted
         }
-    }
 
-    fun observeAllChanges(): Flow<List<DayCompletionEntity>> {
-        return dao.observeAllCompletedDays()
-    }
+    fun observeAllChanges(): Flow<List<DayCompletionEntity>> =
+        dao.observeAllCompletedDays()
 
-    fun observeYear(year: Int): Flow<Map<LocalDate, DayInMonth.CompletionCategory>> {
+    fun observeYear(
+        year: Int
+    ): Flow<Map<LocalDate, DayInMonth.CompletionCategory>> {
         val from = "$year-01-01"
         val to = "$year-12-31"
 
         return dao.observeRange(from, to).map { rows ->
-            rows.associate { row ->
-                LocalDate.parse(row.date) to DayInMonth.CompletionCategory.COMPLETED
-            }
+            rows
+                .filterNot { it.isDeleted }
+                .associate { row ->
+                    LocalDate.parse(row.date) to
+                            DayInMonth.CompletionCategory.COMPLETED
+                }
         }
     }
 
-    private suspend fun enqueueSaveDayCompletion(date: String) {
-        val alreadyQueued =
-            outboxDao.countByTypeAndKey(
-                type = OutboxOperationType.SAVE_DAY_COMPLETION,
-                entityType = DAY_COMPLETION_ENTITY_TYPE,
-                syncKey = date
-            ) > 0
-
-        if (!alreadyQueued) {
-            outboxDao.insert(
-                OutboxOperationEntity(
-                    type = OutboxOperationType.SAVE_DAY_COMPLETION,
-                    entityType = DAY_COMPLETION_ENTITY_TYPE,
-                    syncKey = date
-                )
-            )
-        }
+    suspend fun applyRemote(entity: DayCompletionEntity) {
+        dao.upsert(entity)
     }
-    private companion object {
-        const val DAY_COMPLETION_ENTITY_TYPE = "DayCompletion"
+
+    suspend fun applyRemoteDelete(date: String) {
+        dao.deleteLocal(date)
     }
 }

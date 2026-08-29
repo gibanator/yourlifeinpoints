@@ -5,13 +5,14 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CategoryDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(category: CategoryEntity): Long
+    suspend fun insert(category: CategoryEntity)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(categories: List<CategoryEntity>)
@@ -19,14 +20,25 @@ interface CategoryDao {
     @Update
     suspend fun update(category: CategoryEntity)
 
-    @Query("SELECT * FROM categories WHERE localId = :localId")
-    suspend fun getByLocalId(localId: Int): CategoryEntity?
+    @Upsert
+    suspend fun upsert(category: CategoryEntity)
+
+    @Query("SELECT * FROM categories WHERE id = :id")
+    suspend fun getById(id: String): CategoryEntity?
 
     @Query("SELECT * FROM categories")
     suspend fun getAllLocal(): List<CategoryEntity>
 
-    @Query("SELECT * FROM categories WHERE localId IN (:localIds)")
-    suspend fun getByLocalIds(localIds: List<Int>): List<CategoryEntity>
+    @Query("SELECT * FROM categories WHERE id IN (:ids)")
+    suspend fun getByIds(ids: List<String>): List<CategoryEntity>
+
+    @Query("""
+        SELECT EXISTS(
+            SELECT 1 FROM categories
+            WHERE isDeleted = 0 AND name = :name COLLATE NOCASE
+        )
+    """)
+    suspend fun existsByName(name: String): Boolean
 
     @Query("""
         SELECT * FROM categories 
@@ -57,10 +69,10 @@ interface CategoryDao {
     @Query("""
         UPDATE categories 
         SET name = :name, updatedAt = :updatedAt 
-        WHERE localId = :localId
+        WHERE id = :id
     """)
     suspend fun updateName(
-        localId: Int,
+        id: String,
         name: String,
         updatedAt: Long = System.currentTimeMillis()
     )
@@ -71,10 +83,10 @@ interface CategoryDao {
     UPDATE categories
     SET isVisible = :isVisible,
         updatedAt = :updatedAt
-    WHERE localId = :localId
+    WHERE id = :id
     """)
     suspend fun setVisibility(
-        localId: Int,
+        id: String,
         isVisible: Boolean,
         updatedAt: Long
     )
@@ -82,21 +94,10 @@ interface CategoryDao {
     @Query("""
         UPDATE categories 
         SET isDeleted = 1, isActive = 0, updatedAt = :updatedAt 
-        WHERE localId = :localId
+        WHERE id = :id
     """)
     suspend fun markDeleted(
-        localId: Int,
-        updatedAt: Long = System.currentTimeMillis()
-    )
-
-    @Query("""
-        UPDATE categories 
-        SET serverId = :serverId, updatedAt = :updatedAt 
-        WHERE localId = :localId
-    """)
-    suspend fun setServerId(
-        localId: Int,
-        serverId: Long,
+        id: String,
         updatedAt: Long = System.currentTimeMillis()
     )
 
@@ -106,16 +107,16 @@ interface CategoryDao {
         isActive = :active,
         isVisible = :visible,
         updatedAt = :updatedAt
-    WHERE localId = :localId
+    WHERE id = :id
     """)
     suspend fun updateCategoryFields(
-        localId: Int,
+        id: String,
         name: String,
         active: Boolean,
         visible: Boolean,
         updatedAt: Long
     )
 
-    @Query("DELETE FROM categories WHERE localId = :localId")
-    suspend fun deleteLocal(localId: Int)
+    @Query("DELETE FROM categories WHERE id = :id")
+    suspend fun deleteLocal(id: String)
 }

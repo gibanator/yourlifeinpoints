@@ -33,7 +33,7 @@ data class StatisticsUiState(
     val pieChartData: List<PieChartItem> = emptyList(),
     val timeSeriesData: List<TimeSeriesData> = emptyList(),
     val filteredTimeSeriesData: List<TimeSeriesData> = emptyList(), // Добавляем отфильтрованные данные
-    val selectedCategoryIds: Set<Int> = emptySet(), // Выбранные категории
+    val selectedCategoryIds: Set<String> = emptySet(), // Выбранные категории
     val displayMode: DisplayMode = DisplayMode.TABLE
 )
 
@@ -47,18 +47,18 @@ data class DayStatistics(
     val date: String,
     val dayOfWeek: String? = null,
     val totalSelected: Int,
-    val categorySelections: Map<Int, Boolean>
+    val categorySelections: Map<String, Boolean>
 )
 
 data class MonthStatistics(
     val monthNumber: Int,
     val monthName: String,
     val totalSelected: Int,
-    val categorySums: Map<Int, Int>
+    val categorySums: Map<String, Int>
 )
 
 data class CategoryStats(
-    val id: Int,
+    val id: String,
     val name: String,
     val nameKey: String? = null,
     val isSystem: Boolean = false,

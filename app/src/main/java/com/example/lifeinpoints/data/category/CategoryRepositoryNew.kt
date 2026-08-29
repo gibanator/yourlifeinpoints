@@ -1,11 +1,13 @@
 package com.example.lifeinpoints.data.category
 
+import android.content.Context
 import androidx.room.withTransaction
+import com.example.lifeinpoints.R
 import com.example.lifeinpoints.data.AppDatabase
-import com.example.lifeinpoints.data.outbox.OutboxDao
-import com.example.lifeinpoints.data.outbox.OutboxOperationEntity
-import com.example.lifeinpoints.data.outbox.OutboxOperationType
+import com.example.lifeinpoints.data.pending.PendingSyncRepository
+import com.example.lifeinpoints.data.pending.SyncEntityType
 import com.example.lifeinpoints.data.sync.SyncScheduler
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -14,8 +16,9 @@ import javax.inject.Singleton
 class CategoryRepositoryNew @Inject constructor(
     private val database: AppDatabase,
     private val categoryDao: CategoryDao,
-    private val outboxDao: OutboxDao,
-    private val syncScheduler: SyncScheduler
+    private val pendingSyncRepository: PendingSyncRepository,
+    private val syncScheduler: SyncScheduler,
+    @ApplicationContext private val context: Context
 ) {
     fun observeAll() = categoryDao.observeAll()
 
@@ -38,23 +41,23 @@ class CategoryRepositoryNew @Inject constructor(
         require(trimmedName.isNotBlank()) { "Category name cannot be blank" }
 
         database.withTransaction {
-            val categoryId = categoryDao.insert(
-                CategoryEntity(
-                    name = trimmedName,
-                    createdAt = createdAt,
-                    updatedAt = System.currentTimeMillis(),
-                    isActive = true,
-                    isVisible = true,
-                    isSystem = false
-                )
-            ).toInt()
+            require(!categoryDao.existsByName(trimmedName)) {
+                context.getString(R.string.error_category_already_exists)
+            }
 
-            outboxDao.insert(
-                OutboxOperationEntity(
-                    type = OutboxOperationType.CREATE_CATEGORY,
-                    entityType = CATEGORY_ENTITY_TYPE,
-                    entityLocalId = categoryId
-                )
+            val category = CategoryEntity(
+                name = trimmedName,
+                createdAt = createdAt,
+                updatedAt = System.currentTimeMillis(),
+                isActive = true,
+                isVisible = true,
+                isSystem = false
+            )
+            categoryDao.insert(category)
+
+            pendingSyncRepository.enqueueEntity(
+                type = SyncEntityType.CATEGORY,
+                entityId = category.id
             )
         }
 
@@ -78,9 +81,10 @@ class CategoryRepositoryNew @Inject constructor(
         if (trimmedNames.isEmpty()) return
 
         database.withTransaction {
-            trimmedNames.forEachIndexed { index, name ->
-                val categoryId = categoryDao.insert(
-                    CategoryEntity(
+            trimmedNames
+                .filterNot { name -> categoryDao.existsByName(name) }
+                .forEachIndexed { index, name ->
+                    val category = CategoryEntity(
                         name = name,
                         sortOrder = index,
                         createdAt = createdAt,
@@ -89,23 +93,20 @@ class CategoryRepositoryNew @Inject constructor(
                         isVisible = true,
                         isSystem = false
                     )
-                ).toInt()
+                    categoryDao.insert(category)
 
-                outboxDao.insert(
-                    OutboxOperationEntity(
-                        type = OutboxOperationType.CREATE_CATEGORY,
-                        entityType = CATEGORY_ENTITY_TYPE,
-                        entityLocalId = categoryId
+                    pendingSyncRepository.enqueueEntity(
+                        type = SyncEntityType.CATEGORY,
+                        entityId = category.id
                     )
-                )
-            }
+                }
         }
 
         syncScheduler.enqueueSync()
     }
 
     suspend fun updateCategory(
-        categoryId: Int,
+        categoryId: String,
         name: String,
         active: Boolean,
         visible: Boolean
@@ -115,66 +116,65 @@ class CategoryRepositoryNew @Inject constructor(
 
         database.withTransaction {
             categoryDao.updateCategoryFields(
-                localId = categoryId,
+                id = categoryId,
                 name = trimmedName,
                 active = active,
                 visible = visible,
                 updatedAt = System.currentTimeMillis()
             )
 
-            outboxDao.insert(
-                OutboxOperationEntity(
-                    type = OutboxOperationType.UPDATE_CATEGORY,
-                    entityType = CATEGORY_ENTITY_TYPE,
-                    entityLocalId = categoryId
-                )
+            pendingSyncRepository.enqueueEntity(
+                type = SyncEntityType.CATEGORY,
+                entityId = categoryId
             )
         }
 
         syncScheduler.enqueueSync()
     }
 
-    suspend fun deleteCategory(categoryId: Int) {
+    suspend fun deleteCategory(categoryId: String) {
         database.withTransaction {
             categoryDao.markDeleted(
-                localId = categoryId,
+                id = categoryId,
                 updatedAt = System.currentTimeMillis()
             )
 
-            outboxDao.insert(
-                OutboxOperationEntity(
-                    type = OutboxOperationType.DELETE_CATEGORY,
-                    entityType = CATEGORY_ENTITY_TYPE,
-                    entityLocalId = categoryId
-                )
+            pendingSyncRepository.enqueueEntity(
+                type = SyncEntityType.CATEGORY,
+                entityId = categoryId
             )
         }
 
         syncScheduler.enqueueSync()
     }
 
-    suspend fun setCategoryVisibility(categoryId: Int, visible: Boolean) {
+    suspend fun setCategoryVisibility(categoryId: String, visible: Boolean) {
         database.withTransaction {
             categoryDao.setVisibility(
-                localId = categoryId,
+                id = categoryId,
                 isVisible = visible,
                 updatedAt = System.currentTimeMillis()
             )
 
-            outboxDao.insert(
-                OutboxOperationEntity(
-                    type = OutboxOperationType.UPDATE_CATEGORY,
-                    entityType = CATEGORY_ENTITY_TYPE,
-                    entityLocalId = categoryId
-                )
+            pendingSyncRepository.enqueueEntity(
+                type = SyncEntityType.CATEGORY,
+                entityId = categoryId
             )
         }
 
         syncScheduler.enqueueSync()
     }
 
-    suspend fun getById(id: Int): CategoryEntity? {
-        return categoryDao.getByLocalId(id)
+    suspend fun applyRemote(category: CategoryEntity) {
+        categoryDao.upsert(category)
+    }
+
+    suspend fun applyRemoteDelete(categoryId: String) {
+        categoryDao.deleteLocal(categoryId)
+    }
+
+    suspend fun getById(id: String): CategoryEntity? {
+        return categoryDao.getById(id)
     }
 
 
@@ -182,7 +182,4 @@ class CategoryRepositoryNew @Inject constructor(
 //        return categoryDao.getVisibleCategoriesCreatedBefore(fromTime)
 //    }
 
-    private companion object {
-        const val CATEGORY_ENTITY_TYPE = "Category"
-    }
 }

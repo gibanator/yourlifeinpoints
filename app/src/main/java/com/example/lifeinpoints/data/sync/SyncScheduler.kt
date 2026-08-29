@@ -27,9 +27,12 @@ class SyncScheduler @Inject constructor(
 
         WorkManager.getInstance(context)
             .enqueueUniqueWork(
-                "outbox_sync",
+                SYNC_WORK_NAME,
                 ExistingWorkPolicy.KEEP,
                 request
             )
+    }
+    private companion object {
+        const val SYNC_WORK_NAME = "data_sync"
     }
 }

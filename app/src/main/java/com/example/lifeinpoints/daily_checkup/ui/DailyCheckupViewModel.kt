@@ -31,9 +31,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.format.TextStyle
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
@@ -100,7 +98,7 @@ class DailyCheckupViewModel @Inject constructor(
 
                 val visibleCategories = categories.map { category ->
                     CategoryUi(
-                        id = category.localId,
+                        id = category.id,
                         name = category.name,
                         isSystem = category.isSystem,
                         nameKey = null
@@ -111,11 +109,11 @@ class DailyCheckupViewModel @Inject constructor(
 
                 val completedCategories = rows
                     .filter { it.value }
-                    .map { it.categoryLocalId }
+                    .map { it.categoryId }
                     .filter { it in visibleIds }
                     .toSet()
 
-                val savedComments = rows.associate { it.categoryLocalId to it.comment }
+                val savedComments = rows.associate { it.categoryId to it.comment }
 
                 val drafts = savedComments.mapValues { (_, comment) ->
                     comment.orEmpty()
@@ -146,8 +144,8 @@ class DailyCheckupViewModel @Inject constructor(
                     .toSet()
 
                 val templatesByCategory = allTemplates
-                    .filter { it.categoryLocalId in visibleIds }
-                    .groupBy { it.categoryLocalId }
+                    .filter { it.categoryId in visibleIds }
+                    .groupBy { it.categoryId }
                     .mapValues { (_, list) ->
                         list.sortedBy { it.position }.map { it.text }
                     }
@@ -236,7 +234,7 @@ class DailyCheckupViewModel @Inject constructor(
      *
      * @param categoryId id of the category
      */
-    fun toggleCategory(categoryId: Int) {
+    fun toggleCategory(categoryId: String) {
         val newSelection = _uiState.value.selectedCategories.toMutableSet()
 
         if (categoryId in newSelection) {
@@ -312,7 +310,7 @@ class DailyCheckupViewModel @Inject constructor(
             val rows = state.allCategories.map { category ->
                 DailyCategoryProgressEntity(
                     date = date,
-                    categoryLocalId = category.id,
+                    categoryId = category.id,
                     value = category.id in state.selectedCategories,
                     comment = state.commentDrafts[category.id]
                         ?.trim()
@@ -343,7 +341,7 @@ class DailyCheckupViewModel @Inject constructor(
         return dailyXp + bonusXp
     }
 
-    fun onCommentChanged(categoryId: Int, newText: String) {
+    fun onCommentChanged(categoryId: String, newText: String) {
         _uiState.update { state ->
             state.copy(
                 commentDrafts = state.commentDrafts + (categoryId to newText.take(100))
@@ -356,7 +354,7 @@ class DailyCheckupViewModel @Inject constructor(
         onBack()
     }
 
-    fun getTemplatesForCategory(categoryId: Int): List<String> =
+    fun getTemplatesForCategory(categoryId: String): List<String> =
         _uiState.value.templatesByCategory[categoryId].orEmpty()
 
     fun toggleMultiplierMode() {
@@ -427,25 +425,25 @@ class DailyCheckupViewModel @Inject constructor(
         _targetGoalReachedEvent.update { it.drop(1) }
     }
 
-    fun completeTargetAndNext(id: Int) {
+    fun completeTargetAndNext(id: String) {
         viewModelScope.launch { targetRepository.completeTarget(id) }
         consumeNextTargetGoalEvent()
     }
 
-    fun extendTargetAndNext(id: Int, additionalDays: Int) {
+    fun extendTargetAndNext(id: String, additionalDays: Int) {
         viewModelScope.launch { targetRepository.extendTarget(id, additionalDays) }
         consumeNextTargetGoalEvent()
     }
 
-    fun updateTarget(id: Int, name: String, days: Int, deadline: LocalDate?) {
+    fun updateTarget(id: String, name: String, days: Int, deadline: LocalDate?) {
         viewModelScope.launch { targetRepository.updateTarget(id, name, days, deadline) }
     }
 
-    fun deleteTarget(id: Int) {
+    fun deleteTarget(id: String) {
         viewModelScope.launch { targetRepository.deleteTarget(id) }
     }
 
-    fun toggleTarget(targetId: Int) {
+    fun toggleTarget(targetId: String) {
         viewModelScope.launch {
             val date = _uiState.value.selectedDate.toString()
             val nowSelected = targetRepository.toggleSelection(targetId, date)
@@ -555,7 +553,7 @@ private data class DayData(
     val rows: List<DailyCategoryProgressEntity>,
     val categories: List<CategoryEntity>,
     val isDayEnded: Boolean,
-    val selectedTargetIds: Set<Int>
+    val selectedTargetIds: Set<String>
 )
 
 private fun TargetEntity.toTargetUi(): TargetUi {
@@ -565,10 +563,6 @@ private fun TargetEntity.toTargetUi(): TargetUi {
         nameKey = null,
         days = days,
         daysSelected = daysSelected,
-        deadline = deadlineMillis?.let { millis ->
-            Instant.ofEpochMilli(millis)
-                .atZone(ZoneId.systemDefault())
-                .toLocalDate()
-        }
+        deadline = deadline
     )
 }

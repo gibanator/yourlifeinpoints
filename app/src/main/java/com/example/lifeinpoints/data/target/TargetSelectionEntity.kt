@@ -4,6 +4,8 @@ import androidx.room.Entity
 
 @Entity(tableName = "target_selections", primaryKeys = ["targetId", "date"])
 data class TargetSelectionEntity(
-    val targetId: Int,
-    val date: String
+    val targetId: String,
+    val date: String,
+    val isDeleted: Boolean = false,
+    val updatedAt: Long = System.currentTimeMillis()
 )

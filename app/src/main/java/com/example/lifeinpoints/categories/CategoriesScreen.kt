@@ -58,7 +58,7 @@ import kotlinx.coroutines.launch
 fun CategoriesScreen(
     onBack: () -> Unit = {},
     onAddCategory: () -> Unit = {},
-    onEditCategory: (Int) -> Unit = {}, // Добавляем параметр для редактирования
+    onEditCategory: (String) -> Unit = {}, // Добавляем параметр для редактирования
     onManageVisibility: () -> Unit = {},
     vm: CategoriesViewModel = hiltViewModel()
 ) {
