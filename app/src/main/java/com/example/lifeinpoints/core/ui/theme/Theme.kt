@@ -92,7 +92,17 @@ fun LifeInPointsTheme(
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
-            if (useDarkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            if (useDarkTheme) {
+                dynamicDarkColorScheme(context).copy(
+                    background = DarkColorScheme.background,
+                    surface = DarkColorScheme.surface
+                )
+            } else {
+                dynamicLightColorScheme(context).copy(
+                    background = LightColorScheme.background,
+                    surface = LightColorScheme.surface
+                )
+            }
         }
         useDarkTheme -> DarkColorScheme
         else         -> LightColorScheme
