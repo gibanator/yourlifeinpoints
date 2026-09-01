@@ -1,7 +1,5 @@
 package com.example.lifeinpoints.daily_checkup.ui
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -31,6 +29,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
@@ -63,9 +62,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -97,8 +97,17 @@ fun DailyCheckupScreen(
     onNavigateToComments: () -> Unit
 ) {
     val uiState by vm.uiState.collectAsState()
-    val formatter = remember { DateTimeFormatter.ofPattern("EEE d MMM yyyy") }
+    val locale = LocalConfiguration.current.locales[0]
 
+    val formatter = remember(locale) {
+        val pattern = if (locale.language == "ru") {
+            "EEE, d MMMM"
+        } else {
+            "EEE, d MMM"
+        }
+
+        DateTimeFormatter.ofPattern(pattern, locale)
+    }
     // Получаем ViewModel для уровней и настроек
     val levelVm: LevelViewModel = hiltViewModel()
     val settingsVm: SettingsViewModel = hiltViewModel()
@@ -152,10 +161,24 @@ fun DailyCheckupScreen(
     Scaffold(
         topBar = {
             AppTopAppBar(
-                title = { Text(uiState.selectedDate.format(formatter)) },
+                title = {
+                    Text(
+                        uiState.selectedDate
+                            .format(formatter)
+                            .replaceFirstChar { it.titlecase(locale) }
+                    )
+                        },
                 actions = {
-                    OutlinedButton(onClick = { vm.goToToday() }) {
-                        Text(stringResource(R.string.to_today_button_text))
+                    OutlinedButton(
+                        onClick = { vm.goToToday() },
+                        modifier = Modifier.height(36.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.to_today_button_text),
+                            style = MaterialTheme.typography.labelMedium
+                        )
                     }
                 }
             )

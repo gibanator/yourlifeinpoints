@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="to_today_button_text">К сегодняшнему дню</string>
+    <string name="to_today_button_text">К сегодня</string>
 
     <string name="comments_button_text">Комментарии</string>
     <string name="voice_button_text">Голосовая заметка</string>
